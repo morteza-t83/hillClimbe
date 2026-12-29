@@ -15,18 +15,18 @@
       }
     ],
     ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "flutter analyze --no-pub && flutter test --no-pub && flutter build apk --release --no-pub --build-name=${nextRelease.version} --build-number=\"$GITHUB_RUN_NUMBER\" && test -s build/app/outputs/flutter-apk/app-release.apk"
+      }
+    ],
     ["@semantic-release/changelog", { "changelogFile": "CHANGELOG.md", "changelogTitle": "# Changelog" }],
     [
       "@semantic-release/git",
       {
         "assets": ["CHANGELOG.md"],
         "message": "chore(release): ${nextRelease.version} [skip ci]"
-      }
-    ],
-    [
-      "@semantic-release/exec",
-      {
-        "prepareCmd": "flutter analyze --no-pub && flutter test --no-pub && flutter build apk --release --no-pub --build-name=${nextRelease.version} --build-number=\"$GITHUB_RUN_NUMBER\" && test -s build/app/outputs/flutter-apk/app-release.apk"
       }
     ],
     [

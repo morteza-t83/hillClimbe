@@ -32,7 +32,7 @@ Use Conventional Commit messages in the history that reaches `master`. If you sq
 
 CD serializes releases and checks out the triggering commit. When a release is due, semantic-release generates notes from Conventional Commits with the version, date, and changes for both `CHANGELOG.md` and the GitHub Release. The Git plugin commits only that file directly to `master` as `chore(release)` with `[skip ci]`, the release automation exception to the usual pull request rule.
 
-CD analyzes and tests the resulting release commit before building the APK. Flutter uses the calculated version as Android’s version name and the CD run number as its version code. A failed check or build stops tagging and GitHub publication. The changelog commit can already be on `master` when that happens. A push with no release-worthy changes skips the changelog commit, release build, and publication.
+CD analyzes, tests, and builds the APK before updating `CHANGELOG.md`, committing the changelog, tagging, and publishing to GitHub. Flutter uses the calculated version as Android’s version name and the CD run number as its version code. A failed check or build stops the changelog commit, tagging, and GitHub publication. A push with no release-worthy changes skips the changelog commit, release build, and publication.
 
 ### Initial CD status and activation
 
