@@ -1,6 +1,6 @@
 # Hill Climbe
 
-A 2D Android driving game for the Mobile Programming assignment. The repository contains the default Flutter counter app, the data models, and the game design and architecture documents for team review.
+A 2D Android driving game for the Mobile Programming assignment. The repository contains the Flutter app scaffold, shared data models, and the starter buggy and dirt hills physics and rendering.
 
 ## Development
 

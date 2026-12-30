@@ -7,5 +7,6 @@
 - [Glossary](../GLOSSARY.md)
 - [Setup and local commands](setup.md)
 - [Shared models](modules/models.md)
+- [Lightweight buggy and dirt hills](modules/buggy-and-dirt-hills.md)
 - [Player data](modules/player-data.md)
 - [CI and delivery](../README.md#github-actions)
