@@ -2,6 +2,10 @@
 
 The starter pair lives in `lib/game/vehicles/lightweight_buggy.dart` and `lib/game/terrains/dirt_hills.dart`. The buggy has a lightweight chassis, two driven wheel joints with spring suspension, and moderate tire grip. The dirt has standard surface grip and a fixed sequence of four handcrafted 36 m sections that repeats for the rest of the run. The starter tuning can be adjusted when the other vehicles and terrains are ready for comparison.
 
+## Temporary visual preview
+
+Run `flutter run -t lib/preview/buggy_terrain_preview.dart` and use the left and right arrows to inspect each section with the parked buggy.
+
 ## Shared scene integration (ticket 02)
 
 - Pass the scene's `Forge2DWorld.physicsWorld` to `DirtHills().section(index).createBody(world)`. Section indices start at zero and x increases to the right. Compute the current index with `(x / DirtHills.sectionLength).floor()` and clamp it to zero. Load ahead of the buggy and retain sections it may roll back onto. Keep the returned bodies so the scene can destroy them when a section unloads.

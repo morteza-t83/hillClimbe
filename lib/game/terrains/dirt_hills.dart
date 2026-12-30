@@ -61,6 +61,8 @@ class DirtHills {
     ],
   ];
 
+  static int get sectionCount => _profiles.length;
+
   Vector2 get spawnPosition => Vector2(3, -1.2);
 
   DirtHillsSection section(int index) {
