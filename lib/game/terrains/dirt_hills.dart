@@ -3,8 +3,9 @@ import 'dart:ui';
 import 'package:flame_forge2d/flame_forge2d.dart';
 
 import '../../model/terrain.dart';
+import 'terrain.dart';
 
-class DirtHills {
+class DirtHills implements Terrain {
   const DirtHills();
 
   static const definition = TerrainDefinition(
@@ -63,7 +64,18 @@ class DirtHills {
 
   static int get sectionCount => _profiles.length;
 
+  @override
   Vector2 get spawnPosition => Vector2(3, -1.2);
+
+  @override
+  int sectionIndexAt(double x) => x <= 0 ? 0 : (x / sectionLength).floor();
+
+  @override
+  Body createSectionBody(World world, int index) =>
+      section(index).createBody(world);
+
+  @override
+  void renderSection(Canvas canvas, int index) => section(index).render(canvas);
 
   DirtHillsSection section(int index) {
     RangeError.checkNotNegative(index, 'index');

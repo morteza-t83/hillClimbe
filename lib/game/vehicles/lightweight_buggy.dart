@@ -5,8 +5,9 @@ import 'package:flame_forge2d/flame_forge2d.dart';
 
 import '../../model/terrain.dart';
 import '../../model/vehicle.dart';
+import 'vehicle.dart';
 
-class LightweightBuggy {
+class LightweightBuggy implements Vehicle {
   LightweightBuggy._(this.chassis, this.wheels, this._suspension);
 
   static const definition = VehicleDefinition(
@@ -94,8 +95,19 @@ class LightweightBuggy {
     return LightweightBuggy._(chassis, List.unmodifiable(wheels), suspension);
   }
 
+  @override
+  Vector2 get position => chassis.position.clone();
+
+  @override
+  Vector2 get linearVelocity => chassis.linearVelocity.clone();
+
+  @override
+  double get angle => chassis.angle;
+
+  @override
   int get groundedWheelCount => wheels.where(_touchesTrack).length;
 
+  @override
   bool get chassisTouchesTrack => _touchesTrack(chassis);
 
   static bool _touchesTrack(Body body) => body.contacts.any((contact) {
@@ -107,6 +119,7 @@ class LightweightBuggy {
         other.body.userData is TerrainDefinition;
   });
 
+  @override
   void setDriveInput({required double accelerator, required double brake}) {
     final throttle = accelerator.clamp(0.0, 1.0);
     final braking = brake.clamp(0.0, 1.0);
@@ -124,6 +137,7 @@ class LightweightBuggy {
     }
   }
 
+  @override
   void removeFrom(World world) {
     for (final wheel in wheels) {
       world.destroyBody(wheel);
@@ -131,6 +145,7 @@ class LightweightBuggy {
     world.destroyBody(chassis);
   }
 
+  @override
   void render(Canvas canvas, {Color paintColor = const Color(0xffffa539)}) {
     final tirePaint = Paint()..color = const Color(0xff24272c);
     final rimPaint = Paint()..color = const Color(0xffaeb9c0);
