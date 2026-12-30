@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hill_climbe/game/terrains/dirt_hills.dart';
-import 'package:hill_climbe/preview/buggy_terrain_preview.dart' as preview;
+import 'package:hill_climbe/preview/buggy_terrain_preview.dart';
 
 void main() {
   testWidgets('preview arrows move between sections and stop at the ends', (
     tester,
   ) async {
-    preview.main();
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(const MaterialApp(home: BuggyTerrainPreview()));
 
     final previous = find.widgetWithIcon(IconButton, Icons.arrow_left);
     final next = find.widgetWithIcon(IconButton, Icons.arrow_right);

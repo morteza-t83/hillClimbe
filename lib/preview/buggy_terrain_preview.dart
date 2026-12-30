@@ -4,15 +4,6 @@ import 'package:flutter/material.dart';
 import '../game/terrains/dirt_hills.dart';
 import '../game/vehicles/lightweight_buggy.dart';
 
-void main() {
-  runApp(
-    const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: BuggyTerrainPreview(),
-    ),
-  );
-}
-
 class BuggyTerrainPreview extends StatefulWidget {
   const BuggyTerrainPreview({super.key});
 

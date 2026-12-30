@@ -4,7 +4,7 @@ The starter pair lives in `lib/game/vehicles/lightweight_buggy.dart` and `lib/ga
 
 ## Temporary visual preview
 
-Run `flutter run -t lib/preview/buggy_terrain_preview.dart` and use the left and right arrows to inspect each section with the parked buggy.
+Set `ENABLE_PREVIEW=true` in the root `.env` and run `flutter run`. Use the left and right arrows to inspect each section with the parked buggy. Set the flag to `false` or remove the flag line to open the normal app. See `.env.example` for the default. Rerun `flutter run` after editing the flag. Flutter bundles `.env` with the app, so use it only for public configuration.
 
 ## Shared scene integration (ticket 02)
 
