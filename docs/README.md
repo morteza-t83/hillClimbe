@@ -4,6 +4,7 @@
 - [Product specification](spec.md)
 - [Architecture](architecture.md)
 - [Repository development guide](../AGENTS.md)
+- [UI mockup](design/README.md)
 - [Glossary](../GLOSSARY.md)
 - [Setup and local commands](setup.md)
 - [Shared models](modules/models.md)
