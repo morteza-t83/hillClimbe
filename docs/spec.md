@@ -12,6 +12,7 @@ The bonus scope includes English support and either a record ghost or a run repl
 
 - Each terrain has an endless track with the same shape on every attempt. The goal of a run is to improve the distance record.
 - Acceleration, braking, collisions, and balance affect movement. Driving behavior must remain consistent across typical frame rates.
+- Holding the brake on the ground engages reverse once the vehicle slows. In the air, the accelerator pitches the nose up and the brake pitches it down.
 - The player can pick up fuel along the way. A sustained rollover or running out of fuel ends the run. A brief rotation in midair alone does not count as a sustained rollover.
 - The player can pause, resume, or restart from the game interface. Restarting begins a fresh run and preserves the player's coin balance.
 - The on-screen counter shows the spendable coin balance. Each coin is added to the balance as soon as the player collects it. If the player starts with 40 coins and picks up 5, the counter shows 45 and the next run starts with those 45 coins.

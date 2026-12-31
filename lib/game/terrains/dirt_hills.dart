@@ -71,6 +71,22 @@ class DirtHills implements Terrain {
   int sectionIndexAt(double x) => x <= 0 ? 0 : (x / sectionLength).floor();
 
   @override
+  double surfaceYAt(double x) {
+    final index = sectionIndexAt(x);
+    final profile = _profiles[index % _profiles.length];
+    final localX = (x - index * sectionLength).clamp(0.0, sectionLength);
+    for (var vertex = 1; vertex < profile.length; vertex++) {
+      final right = profile[vertex];
+      if (localX <= right.dx) {
+        final left = profile[vertex - 1];
+        final fraction = (localX - left.dx) / (right.dx - left.dx);
+        return left.dy + (right.dy - left.dy) * fraction;
+      }
+    }
+    return profile.last.dy;
+  }
+
+  @override
   Body createSectionBody(World world, int index) =>
       section(index).createBody(world);
 
@@ -84,7 +100,7 @@ class DirtHills implements Terrain {
     final next = _profiles[(profileIndex + 1) % _profiles.length];
     return DirtHillsSection._(
       index * sectionLength,
-      _profiles[profileIndex],
+      profileIndex,
       index == 0
           ? null
           : previous[previous.length - 2].translate(-sectionLength, 0),
@@ -96,15 +112,33 @@ class DirtHills implements Terrain {
 class DirtHillsSection {
   const DirtHillsSection._(
     this.startX,
-    this.profile,
+    this._profileIndex,
     this._previousGhostVertex,
     this._nextGhostVertex,
   );
 
   final double startX;
-  final List<Offset> profile;
+  final int _profileIndex;
   final Offset? _previousGhostVertex;
   final Offset _nextGhostVertex;
+
+  List<Offset> get profile => DirtHills._profiles[_profileIndex];
+
+  static const _startingBarrier = Rect.fromLTRB(0, -5, 0.2, 0.15);
+  static final _barrierPaint = Paint()..color = const Color(0xff4f443b);
+  static final _soilPaint = Paint()..color = const Color(0xff8b4e32);
+  static final _stratumPaint = Paint()
+    ..color = const Color(0xffb7784b)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.7;
+  static final _surfacePaint = Paint()
+    ..color = const Color(0xff635b31)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.15;
+
+  static final _paths = [
+    for (final profile in DirtHills._profiles) _buildPaths(profile),
+  ];
 
   Body createBody(World world) {
     final chain = ChainShape()
@@ -114,14 +148,26 @@ class DirtHillsSection {
     if (_previousGhostVertex case final previous?) {
       chain.prevVertex = Vector2(previous.dx, previous.dy);
     }
-    return world.createBody(
-      BodyDef(position: Vector2(startX, 0), userData: DirtHills.definition),
-    )..createFixture(
-      FixtureDef(chain, friction: DirtHills.definition.surfaceGrip),
-    );
+    final body =
+        world.createBody(
+          BodyDef(position: Vector2(startX, 0), userData: DirtHills.definition),
+        )..createFixture(
+          FixtureDef(chain, friction: DirtHills.definition.surfaceGrip),
+        );
+    if (startX == 0) {
+      final wall = PolygonShape()
+        ..setAsBox(
+          _startingBarrier.width / 2,
+          _startingBarrier.height / 2,
+          Vector2(_startingBarrier.center.dx, _startingBarrier.center.dy),
+          0,
+        );
+      body.createFixture(FixtureDef(wall));
+    }
+    return body;
   }
 
-  void render(Canvas canvas) {
+  static ({Path surface, Path soil}) _buildPaths(List<Offset> profile) {
     final surface = Path()..moveTo(profile.first.dx, profile.first.dy);
     for (final point in profile.skip(1)) {
       surface.lineTo(point.dx, point.dy);
@@ -130,28 +176,23 @@ class DirtHillsSection {
       ..lineTo(DirtHills.sectionLength, 40)
       ..lineTo(0, 40)
       ..close();
+    return (surface: surface, soil: soil);
+  }
 
+  void render(Canvas canvas) {
+    final (:surface, :soil) = _paths[_profileIndex];
     canvas.save();
     canvas.translate(startX, 0);
-    canvas.drawPath(soil, Paint()..color = const Color(0xff8b4e32));
+    canvas.drawPath(soil, _soilPaint);
     canvas.save();
     canvas.clipPath(soil);
     canvas.translate(0, 0.65);
-    canvas.drawPath(
-      surface,
-      Paint()
-        ..color = const Color(0xffb7784b)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.7,
-    );
+    canvas.drawPath(surface, _stratumPaint);
     canvas.restore();
-    canvas.drawPath(
-      surface,
-      Paint()
-        ..color = const Color(0xff635b31)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.15,
-    );
+    canvas.drawPath(surface, _surfacePaint);
+    if (startX == 0) {
+      canvas.drawRect(_startingBarrier, _barrierPaint);
+    }
     canvas.restore();
   }
 }

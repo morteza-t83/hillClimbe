@@ -9,6 +9,10 @@ abstract interface class Terrain {
   /// Find the section at a world x coordinate, clamping before the start to 0.
   int sectionIndexAt(double x);
 
+  /// Height of the drivable surface in world coordinates, including for
+  /// unloaded sections. Coordinates before the start use the starting height.
+  double surfaceYAt(double x);
+
   /// Build collision geometry for a non-negative section index in [world].
   /// Tag the body with its TerrainDefinition for vehicle contact queries.
   /// The scene owns the returned body and destroys it when unloading.

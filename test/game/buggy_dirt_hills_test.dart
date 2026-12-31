@@ -21,13 +21,60 @@ void main() {
     expect(buggy.position.x, closeTo(track.spawnPosition.x, 0.1));
     expect(buggy.angle, closeTo(0, 0.05));
 
-    buggy.setDriveInput(accelerator: 1, brake: 0);
     for (var frame = 0; frame < 130; frame++) {
+      buggy.setDriveInput(accelerator: 1, brake: 0);
       world.stepDt(1 / 60);
     }
 
     expect(buggy.position.x, greaterThan(track.spawnPosition.x + 9));
     expect(buggy.linearVelocity.x, greaterThan(1));
+  });
+
+  test('surface heights follow slopes and repeat without loaded bodies', () {
+    const Terrain terrain = DirtHills();
+    expect(terrain.surfaceYAt(-1), 0);
+    expect(terrain.surfaceYAt(15), closeTo(-1.6, 0.0001));
+    expect(terrain.surfaceYAt(36), 0);
+    expect(terrain.surfaceYAt(41.5), closeTo(0.85, 0.0001));
+    expect(terrain.surfaceYAt(159), closeTo(-1.6, 0.0001));
+  });
+
+  test('the starting barrier stops a buggy reversing off the track', () {
+    final world = World(Vector2(0, 10));
+    const Terrain terrain = DirtHills();
+    terrain.createSectionBody(world, 0);
+    final Vehicle buggy = LightweightBuggy.spawn(world, terrain.spawnPosition);
+    for (var frame = 0; frame < 60; frame++) {
+      world.stepDt(1 / 60);
+    }
+
+    for (var frame = 0; frame < 180; frame++) {
+      buggy.setDriveInput(accelerator: 0, brake: 1);
+      world.stepDt(1 / 60);
+      expect(buggy.position.x, greaterThan(0));
+      expect(buggy.position.y, lessThan(0));
+    }
+    expect(buggy.position.x, lessThan(terrain.spawnPosition.x - 1));
+  });
+
+  test('airborne pedals pitch the buggy in opposite directions', () {
+    double angleAfterJump({
+      required double accelerator,
+      required double brake,
+    }) {
+      final world = World(Vector2(0, 10));
+      final Vehicle buggy = LightweightBuggy.spawn(world, Vector2(3, -10));
+      for (var frame = 0; frame < 30; frame++) {
+        buggy.setDriveInput(accelerator: accelerator, brake: brake);
+        world.stepDt(1 / 60);
+      }
+      expect(buggy.groundedWheelCount, 0);
+      return buggy.angle;
+    }
+
+    expect(angleAfterJump(accelerator: 1, brake: 0), lessThan(-0.1));
+    expect(angleAfterJump(accelerator: 0, brake: 1), greaterThan(0.1));
+    expect(angleAfterJump(accelerator: 0, brake: 0), closeTo(0, 0.001));
   });
 
   test('the scene can unload track and remove the vehicle from its world', () {
@@ -54,7 +101,7 @@ void main() {
 
   for (final updatesPerSecond in [30, 60, 120]) {
     test(
-      'the buggy reaches its powered speed and brakes at $updatesPerSecond Hz',
+      'the buggy accelerates, brakes, and reverses at $updatesPerSecond Hz',
       () {
         final world = World(Vector2(0, 10));
         world
@@ -69,17 +116,22 @@ void main() {
           world,
           DirtHills().spawnPosition,
         );
-        buggy.setDriveInput(accelerator: 1, brake: 0);
         for (var frame = 0; frame < 4 * updatesPerSecond; frame++) {
+          buggy.setDriveInput(accelerator: 1, brake: 0);
           world.stepDt(1 / updatesPerSecond);
         }
         expect(buggy.linearVelocity.x, closeTo(15, 0.7));
 
-        buggy.setDriveInput(accelerator: 1, brake: 1);
-        for (var frame = 0; frame < 1.5 * updatesPerSecond; frame++) {
+        for (var frame = 0; frame < 0.5 * updatesPerSecond; frame++) {
+          buggy.setDriveInput(accelerator: 1, brake: 1);
           world.stepDt(1 / updatesPerSecond);
         }
-        expect(buggy.linearVelocity.x.abs(), lessThan(6));
+        expect(buggy.linearVelocity.x, inExclusiveRange(0, 14));
+        for (var frame = 0; frame < 3 * updatesPerSecond; frame++) {
+          buggy.setDriveInput(accelerator: 1, brake: 1);
+          world.stepDt(1 / updatesPerSecond);
+        }
+        expect(buggy.linearVelocity.x, closeTo(-4, 0.5));
       },
     );
   }
@@ -120,9 +172,9 @@ void main() {
       sceneWorld.physicsWorld,
       terrain.spawnPosition,
     );
-    buggy.setDriveInput(accelerator: 1, brake: 0);
     var groundedFrames = 0;
     for (var frame = 0; frame < 1200; frame++) {
+      buggy.setDriveInput(accelerator: 1, brake: 0);
       sceneWorld.update(1 / 60);
       expect(buggy.position.y, lessThan(6));
       if (buggy.groundedWheelCount > 0) {

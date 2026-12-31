@@ -24,6 +24,11 @@ class LightweightBuggy implements Vehicle {
   static const _halfHeight = 0.24;
   static const _halfWheelbase = 0.85;
   static const _chassisMassFraction = 0.8;
+  static const _groundAngularDamping = 1.5;
+  static const _airAngularDamping = 0.8;
+  static const _airPitchTorque = 5.0;
+  static const _reverseTopSpeed = 4.0;
+  static const _reverseEngagementSpeed = 0.25;
   static const _cageCorners = [
     Offset(-0.82, -0.2),
     Offset(-0.48, -0.76),
@@ -41,7 +46,7 @@ class LightweightBuggy implements Vehicle {
           BodyDef(
             type: BodyType.dynamic,
             position: position,
-            angularDamping: 1.5,
+            angularDamping: _groundAngularDamping,
           ),
         )..createFixture(
           FixtureDef(
@@ -123,13 +128,42 @@ class LightweightBuggy implements Vehicle {
   void setDriveInput({required double accelerator, required double brake}) {
     final throttle = accelerator.clamp(0.0, 1.0);
     final braking = brake.clamp(0.0, 1.0);
+    final airborne = groundedWheelCount == 0 && !chassisTouchesTrack;
+    chassis.angularDamping = airborne
+        ? _airAngularDamping
+        : _groundAngularDamping;
+
+    if (airborne) {
+      final pitch = braking - throttle;
+      if (pitch != 0) {
+        chassis.applyTorque(pitch * _airPitchTorque);
+      }
+      _setWheelMotors(speed: 0, torque: 0);
+      return;
+    }
+
     final driveTorque =
         definition.mass * definition.acceleration * definition.wheelRadius / 2;
     final torque = driveTorque * (braking > 0 ? braking * 1.8 : throttle);
-    final speed = braking > 0
-        ? 0.0
-        : definition.topSpeed / definition.wheelRadius;
+    double targetSpeed = 0;
+    if (braking > 0) {
+      if (chassis.linearVelocity.x <= _reverseEngagementSpeed) {
+        targetSpeed = -_reverseTopSpeed;
+      }
+    } else if (throttle > 0) {
+      targetSpeed = definition.topSpeed;
+    }
+    _setWheelMotors(
+      speed: targetSpeed / definition.wheelRadius,
+      torque: torque,
+    );
+  }
+
+  void _setWheelMotors({required double speed, required double torque}) {
     for (final joint in _suspension) {
+      if (joint.motorSpeed == speed && joint.getMaxMotorTorque() == torque) {
+        continue;
+      }
       joint
         ..motorSpeed = speed
         ..setMaxMotorTorque(torque)

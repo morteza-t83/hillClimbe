@@ -1,30 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'app/hill_climbe_app.dart';
 import 'preview/buggy_terrain_preview.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  const enablePreview = bool.fromEnvironment('ENABLE_PREVIEW');
   runApp(
-    await _isPreviewEnabled()
+    enablePreview
         ? const MaterialApp(
             debugShowCheckedModeBanner: false,
             home: BuggyTerrainPreview(),
           )
         : const HillClimbeApp(),
   );
-}
-
-Future<bool> _isPreviewEnabled() async {
-  try {
-    final env = await rootBundle.loadString('.env', cache: false);
-    final flag = RegExp(
-      r'^[ \t]*ENABLE_PREVIEW[ \t]*=([^#\r\n]*)',
-      multiLine: true,
-    ).firstMatch(env);
-    return flag?.group(1)?.trim() == 'true';
-  } on FlutterError {
-    return false;
-  }
 }

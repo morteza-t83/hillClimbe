@@ -19,8 +19,10 @@ abstract interface class Vehicle {
   /// Read after the physics step, before unloading track bodies.
   bool get chassisTouchesTrack;
 
-  /// Apply changed inputs in [0, 1] before stepping. Inputs persist until
-  /// changed, brake takes priority, and zero for both lets the vehicle coast.
+  /// Apply current inputs in [0, 1] once before each physics step, using the
+  /// previous step's contacts. On the ground, brake takes priority and
+  /// reverses after slowing forward motion. In the air, accelerator pitches
+  /// the nose up and brake pitches it down. Zero for both lets the vehicle coast.
   void setDriveInput({required double accelerator, required double brake});
 
   /// Remove all vehicle bodies and joints from the world it was spawned in.
