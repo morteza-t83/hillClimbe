@@ -21,6 +21,11 @@
   --coin: #ffc62e;
   --coin-edge: #b97800;
   --boost: #35b7a4;
+  --box: #fffaf0;
+  --box-line: #dcc896;
+  /* Spacing steps and text sizes */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --small: 14px; --text: 15px; --title: 22px;
   --display: Lalezar, Vazirmatn, Tahoma, sans-serif;
   --body: Vazirmatn, Tahoma, "Segoe UI", sans-serif;
 }
@@ -41,16 +46,16 @@ svg { display: block; flex-shrink: 0; }
 
 /* Phone: 844 x 390 logical pixels, scaled to the window */
 .fit { margin: 4px auto 24px; position: relative; }
-.phone { width: 844px; height: 390px; position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 22px; background: var(--ink); user-select: none; font-size: 14px; line-height: 1.45; }
+.phone { width: 844px; height: 390px; position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; border-radius: 22px; background: var(--ink); user-select: none; font-size: var(--text); line-height: 1.4; }
 .screen, .scenery, .veil { position: absolute; inset: 0; }
 .scenery svg { width: 100%; height: 100%; }
 .screen { display: flex; flex-direction: column; }
 
-.bar { display: flex; align-items: center; gap: 10px; height: 60px; padding: 6px 18px; flex: none; }
-.bar h1 { font: 400 27px/1 var(--display); margin: 0; }
+.bar { display: flex; align-items: center; gap: var(--s2); height: 60px; padding: 0 var(--s4); flex: none; }
+.bar h1 { font: 400 27px/1.2 var(--display); margin: 0; padding-inline-start: var(--s1); }
 .bar .gap { flex: 1; }
 .inner .bar { background: var(--ink); color: var(--cream); }
-.body { flex: 1; min-height: 0; padding: 12px 18px 14px; }
+.body { flex: 1; min-height: 0; padding: var(--s3) var(--s4); }
 
 .btn { min-height: 48px; padding: 0 18px; border-radius: 12px; background: var(--teal); color: #fff; font: 400 19px/1 var(--display); box-shadow: inset 0 -5px 0 var(--teal-edge); padding-bottom: 5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--teal-edge); }
@@ -65,39 +70,47 @@ svg { display: block; flex-shrink: 0; }
 .buy .coin { background: #fff4da; border-color: #8a5a00; }
 
 /* Home */
-.home .brand { font: 400 40px/1 var(--display); color: var(--cream); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; margin: 0; }
-.home .ride { position: absolute; left: 50%; top: 108px; width: 300px; transform: translateX(-50%); background: none; padding: 0; }
-.home .plate { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); background: var(--cream); border-radius: 10px; padding: 4px 16px; text-align: center; white-space: nowrap; }
+.home .brand { font: 400 30px/1.2 var(--display); color: var(--cream); background: var(--ink); border-radius: 12px; padding: var(--s1) var(--s4) 6px; margin: 0; }
+.home .ride { position: absolute; left: 50%; top: 105px; width: 280px; transform: translateX(-50%); background: none; padding: 0; }
+.home .plate { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; padding: 5px var(--s4); text-align: center; white-space: nowrap; font-size: var(--small); }
 .plate strong { font: 400 19px/1.2 var(--display); }
-.home .dock { position: absolute; inset: auto 18px 16px; display: flex; gap: 10px; align-items: flex-end; }
-.dock .tile { width: 116px; height: 74px; border-radius: 14px; background: var(--cream); box-shadow: inset 0 -5px 0 #c4ae7c; display: grid; place-content: center; justify-items: center; gap: 2px; font: 400 18px/1.1 var(--display); padding-bottom: 5px; }
+.home .dock { position: absolute; inset: auto var(--s4) var(--s4); display: flex; gap: var(--s3); align-items: flex-end; }
+.dock .tile { width: 116px; height: 76px; border-radius: 14px; background: var(--cream); box-shadow: inset 0 -5px 0 #c4ae7c; display: grid; place-content: center; justify-items: center; gap: 2px; font: 400 18px/1.1 var(--display); padding-bottom: 5px; }
 .dock .tile:active { transform: translateY(2px); }
-.dock .go { margin-inline-start: auto; min-width: 212px; height: 74px; font-size: 32px; border-radius: 16px; }
+.dock .go { margin-inline-start: auto; min-width: 212px; height: 76px; font-size: 32px; border-radius: 16px; }
 
 /* Cards */
 .inner { background: #7fb2a6; }
 .inner[data-land=ice] { background: #9cc6da; }
 .inner[data-land=swamp] { background: #8d9a62; }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; height: 100%; }
-.card { background: var(--cream); border-radius: 16px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; min-width: 0; position: relative; overflow: hidden; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); height: 100%; }
+.card { background: var(--cream); border-radius: 16px; padding: var(--s3); display: flex; flex-direction: column; gap: 7px; min-width: 0; position: relative; overflow: hidden; }
 .card.on { box-shadow: 0 0 0 4px var(--go); }
-.card h2, .panel h2 { font: 400 21px/1.15 var(--display); margin: 0; }
-.card p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.card h2, .panel h2 { font: 400 var(--title)/1.2 var(--display); margin: 0; }
+.card p { margin: 0; font-size: var(--small); color: var(--ink-soft); }
 .card .btn { margin-top: auto; width: 100%; }
-.card .art { height: 92px; display: grid; place-items: center; }
-.card .art svg { height: 92px; }
+.card .art { height: 74px; display: grid; place-items: center; }
+.card .art svg { height: 80px; }
 .card.locked .art svg { filter: grayscale(.9) opacity(.6); }
 .card .lock { position: absolute; top: 10px; inset-inline-end: 10px; background: var(--ink); color: var(--cream); border-radius: 8px; padding: 4px; }
-.card .view { height: 88px; margin: -10px -12px 3px; overflow: hidden; flex: none; }
+.card .view { height: 82px; margin: calc(var(--s3) * -1) calc(var(--s3) * -1) 0; overflow: hidden; flex: none; }
 .card .view svg { width: 100%; height: 100%; }
-.stat { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 8px; font-size: 13px; }
+.stat { display: grid; grid-template-columns: 88px 1fr; align-items: center; gap: var(--s2); font-size: var(--small); line-height: 1.3; }
 .meter { height: 9px; border-radius: 5px; background: var(--cream-deep); overflow: hidden; display: flex; }
 .meter i { background: var(--ink); }
 .meter i + i { background: var(--boost); }
-.trait { font-weight: 700; }
+.box { background: var(--box); border: 1.5px solid var(--box-line); border-radius: 10px; padding: 5px 10px 7px; font-size: var(--small); }
+.box strong { display: block; }
+.tiles { display: flex; gap: var(--s2); margin: 0; }
+.tiles > div { flex: 1; min-width: 0; background: var(--box); border: 1.5px solid var(--box-line); border-radius: 10px; padding: var(--s1) 10px 6px; }
+.card .tiles { margin-top: auto; }
+.card .tiles + .btn { margin-top: var(--s1); }
+.tiles .next { border-color: var(--teal); }
+.tiles dt { font-size: var(--small); color: var(--ink-soft); }
+.tiles dd { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.3; }
 
 /* Shop */
-.shop { display: grid; grid-template-columns: 134px 1fr; gap: 12px; height: 100%; }
+.shop { display: grid; grid-template-columns: 134px 1fr; gap: var(--s3); height: 100%; }
 .tabs { display: flex; flex-direction: column; gap: 8px; }
 .tabs button { height: 62px; border-radius: 12px; background: var(--ink-raised); color: var(--cream); font: 400 19px/1 var(--display); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
 .tabs button[aria-selected=true] { background: var(--cream); color: var(--ink); }
@@ -106,39 +119,37 @@ svg { display: block; flex-shrink: 0; }
 .pips { display: flex; gap: 4px; }
 .pips i { flex: 1; height: 11px; border-radius: 3px; background: var(--cream-deep); }
 .pips i.full { background: var(--teal); }
-.change { font-weight: 700; }
-.panel { background: var(--cream); border-radius: 16px; padding: 14px 18px; height: 100%; }
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.panel { background: var(--cream); border-radius: 16px; padding: var(--s4); height: 100%; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
 .split > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .split .btn { margin-top: auto; }
 .nitro-art { border-radius: 12px; background: var(--ink); color: var(--boost); align-items: center; justify-content: center; }
-.facts { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 4px 0; }
-.facts dt { color: var(--ink-soft); } .facts dd { margin: 0; font-weight: 700; }
 .preview { border-radius: 12px; background: var(--cream-deep); padding: 8px; align-items: center; }
 .preview > svg { width: 100%; flex: 1; min-height: 0; }
 .seg { display: flex; gap: 4px; width: 100%; }
-.seg button { flex: 1; min-height: 48px; border-radius: 10px; background: var(--cream); font-weight: 700; font-size: 13px; padding: 0 4px; }
+.seg button { flex: 1; min-height: 48px; border-radius: 10px; background: var(--cream); font-weight: 700; font-size: 13px; line-height: 1.25; padding: 0 var(--s1); }
 .seg button[aria-pressed=true] { background: var(--ink); color: var(--cream); }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.swatches button { height: 62px; border-radius: 12px; background: none; padding: 0; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 12px; font-weight: 700; }
-.swatches i { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--ink); }
+.swatches button { height: 68px; border-radius: 12px; background: var(--box); border: 1.5px solid var(--box-line); padding: 0; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 13px; line-height: 1.3; font-weight: 700; }
+.swatches i { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--ink); }
 .swatches button[aria-pressed=true] { background: var(--cream-deep); box-shadow: inset 0 0 0 3px var(--ink); }
 
 /* Settings */
-.field { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; font-weight: 700; }
-.field input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; accent-color: var(--teal); }
+.field { display: grid; grid-template-columns: 1fr auto; font-weight: 700; padding: 6px var(--s3) 0; }
+.field input { grid-column: 1 / -1; width: 100%; height: 40px; margin: 0; accent-color: var(--teal); }
 .field.off { opacity: .55; }
-.switch { display: flex; align-items: center; justify-content: space-between; min-height: 48px; background: none; padding: 0; font-weight: 700; width: 100%; }
+.switch { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 var(--s3); font-weight: 700; width: 100%; }
+.field, .switch { font-size: var(--text); }
 .switch i { width: 58px; height: 32px; border-radius: 16px; background: #a79c80; padding: 4px; display: flex; }
 .switch i::after { content: ""; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
 .switch[aria-checked=true] i { background: var(--teal); justify-content: flex-end; }
 .settings .seg button { background: var(--cream-deep); font-size: 16px; }
 .settings .seg button[aria-pressed=true] { background: var(--ink); }
-.note { color: var(--ink-soft); font-size: 13px; margin: auto 0 0; }
+.note { margin: 0; color: var(--ink-soft); }
 
 /* Driving HUD: physical left/right, pedals do not mirror */
 .hud > * { position: absolute; }
-.hud .car { left: 270px; top: 136px; width: 240px; }
+.hud .car { left: 270px; top: 126px; width: 240px; }
 .hud .top { left: 16px; right: 16px; top: 12px; display: flex; gap: 10px; align-items: center; direction: ltr; }
 .fuel { width: 170px; height: 38px; background: var(--ink); border-radius: 19px; padding: 0 12px; display: flex; align-items: center; gap: 8px; color: var(--cream); }
 .fuel .meter { flex: 1; background: #52646e; height: 12px; } .fuel .meter i { background: var(--coin); }
@@ -148,21 +159,21 @@ svg { display: block; flex-shrink: 0; }
 .hud .boost { right: 134px; bottom: 14px; width: 84px; height: 84px; border-radius: 50%; background: var(--teal); color: #fff; box-shadow: inset 0 -6px 0 var(--teal-edge); display: grid; place-content: center; justify-items: center; font: 400 18px/1 var(--display); }
 .hud .boost[disabled] { background: #5c6a6b; box-shadow: none; }
 .hud .boost.active { background: var(--coin); color: var(--ink); box-shadow: inset 0 -6px 0 var(--coin-edge); }
-.hud .stub { left: 50%; transform: translateX(-50%); bottom: 14px; width: 330px; text-align: center; background: var(--cream); border: 2px dashed var(--ink); border-radius: 12px; padding: 6px 10px; font-size: 13px; }
+.hud .stub { left: 50%; transform: translateX(-50%); bottom: 14px; width: 330px; text-align: center; background: var(--cream); border: 2px dashed var(--ink); border-radius: 12px; padding: var(--s2) var(--s3); font-size: var(--small); }
 .stub button { text-decoration: underline; background: none; min-height: 32px; font-weight: 700; }
 
 /* Overlays */
 .veil { background: rgb(16 27 34 / .72); display: grid; place-items: center; }
-.dialog { background: var(--cream); border-radius: 18px; padding: 18px 22px; width: 390px; display: flex; flex-direction: column; gap: 10px; }
+.dialog { background: var(--cream); border-radius: 18px; padding: 20px; width: 410px; display: flex; flex-direction: column; gap: var(--s3); }
 .dialog h2 { font: 400 27px/1.1 var(--display); margin: 0; }
-.dialog p { margin: 0; }
+.dialog p { margin: 0; padding: 10px var(--s3); font-size: var(--text); }
 .row { display: flex; gap: 10px; } .row .btn { flex: 1; padding-inline: 10px; }
 .toast { position: absolute; left: 50%; top: 68px; transform: translateX(-50%); background: var(--ink); color: var(--cream); padding: 9px 18px; border-radius: 10px; font-weight: 700; white-space: nowrap; box-shadow: 0 0 0 2px var(--cream); }
 .sheet { position: absolute; inset: auto 122px 0; background: #fff; color: #1f1f1f; border-radius: 22px 22px 0 0; padding: 16px 22px; }
 .sheet pre { font: inherit; background: #eef1f0; border-radius: 10px; padding: 10px 14px; margin: 8px 0 12px; white-space: pre-wrap; }
 .result { width: 520px; }
-.result .big { font: 400 50px/1 var(--display); }
-.result .facts { grid-template-columns: auto 1fr auto 1fr; margin: 0; }
+.result .big { font: 400 44px/1.4 var(--display); padding-block: 2px; display: flex; align-items: center; justify-content: space-between; }
+.result .big span { font: 700 var(--small)/1.4 var(--body); }
 .ribbon { background: var(--coin); border-radius: 8px; padding: 4px 12px; font: 400 18px/1.3 var(--display); }
 .center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 12px; color: var(--cream); padding: 0 150px; }
 .center h2 { font: 400 30px/1.1 var(--display); margin: 0; } .center p { margin: 0; }
@@ -178,7 +189,7 @@ svg { display: block; flex-shrink: 0; }
 <script>
 /* ---------- Sample data. Prices and stats are placeholders, still open in docs/spec.md ---------- */
 const VEHICLES = {
-  lightweightBuggy:  { price: 0,   speed: 80, accel: 78, grip: 50, paint: '#e2542c' },
+  lightweightBuggy:  { price: 0,   speed: 80, accel: 78, grip: 50, paint: '#ffa539' },
   winterRallyCar:    { price: 500, speed: 60, accel: 58, grip: 78, paint: '#2f6fb5' },
   bigWheelOffRoader: { price: 800, speed: 42, accel: 44, grip: 68, paint: '#5f7d3a' },
 };
@@ -190,7 +201,7 @@ const TERRAINS = {
 const UPGRADES = { engine: [60, 120, 200], tires: [50, 100, 180], suspension: [50, 100, 180] };
 const NITRO = { price: 15, seconds: 3 };
 const PAINTS = {
-  factory: { price: 0 }, sun: { price: 1, hex: '#f2b51d' }, mint: { price: 2, hex: '#37b49b' },
+  factory: { price: 0 }, sun: { price: 1, hex: '#ffe04a' }, mint: { price: 2, hex: '#37b49b' },
   snow: { price: 2, hex: '#eef2f0' }, berry: { price: 3, hex: '#a8325e' }, sky: { price: 3, hex: '#4aa3d8' },
   coal: { price: 4, hex: '#3b444a' }, copper: { price: 5, hex: '#b5683a' },
 };
@@ -205,7 +216,7 @@ const TEXT = {
     select: 'انتخاب', selected: 'انتخاب شده', unlock: 'بازکردن', record: m => `رکورد: ${m} متر`, noRecord: 'هنوز رکوردی ثبت نشده',
     upgrades: 'ارتقا', upgrade: 'ارتقا', nitro: 'نیترو', paint: 'رنگ', engine: 'موتور', tires: 'لاستیک', suspension: 'تعلیق',
     engineEffect: 'شتاب بیشتر و توان بهتر در سربالایی', tiresEffect: 'سر خوردن کمتر، به‌ویژه روی یخ', suspensionEffect: 'تماس بهتر چرخ و فرود پایدارتر',
-    level: (a, b) => `سطح ${a} از ${b}`, change: (a, b) => `اکنون ${a}٪، بعدی ${b}٪`, maxChange: a => `اثر نهایی ${a}٪`, max: 'آخرین سطح',
+    level: (a, b) => `سطح ${a} از ${b}`, now: 'اکنون', next: 'بعدی', fullEffect: 'اثر نهایی', percent: a => `${a}٪`, max: 'آخرین سطح',
     nitroAbout: 'هنگام رانندگی دکمهٔ نیترو را بزنید تا برای مدت کوتاهی سرعت بگیرید.', duration: 'مدت اثر', seconds: n => `${n} ثانیه`, owned: 'موجودی شما', buyOne: 'خرید یک عدد',
     factory: 'کارخانه', sun: 'آفتابی', mint: 'نعنایی', snow: 'برفی', berry: 'تمشکی', sky: 'آسمانی', coal: 'زغالی', copper: 'مسی', free: 'رایگان', ownedPaint: 'خریده‌اید', buyPaint: 'خرید و استفاده', usePaint: 'استفاده از این رنگ', usingPaint: 'رنگ فعلی',
     sound: 'صدا', music: 'موسیقی', effects: 'افکت‌ها', mute: 'قطع همهٔ صداها', language: 'زبان', autosave: 'تغییرات بلافاصله ذخیره می‌شوند.',
@@ -227,7 +238,7 @@ const TEXT = {
     select: 'Select', selected: 'Selected', unlock: 'Unlock', record: m => `Record: ${m} m`, noRecord: 'No record yet',
     upgrades: 'Upgrades', upgrade: 'Upgrade', nitro: 'Nitro', paint: 'Paint', engine: 'Engine', tires: 'Tires', suspension: 'Suspension',
     engineEffect: 'Faster acceleration and stronger climbing', tiresEffect: 'Less sliding, most noticeable on ice', suspensionEffect: 'Better wheel contact and steadier landings',
-    level: (a, b) => `Level ${a} of ${b}`, change: (a, b) => `Now +${a}%, next +${b}%`, maxChange: a => `Full effect +${a}%`, max: 'Max level',
+    level: (a, b) => `Level ${a} of ${b}`, now: 'Now', next: 'Next', fullEffect: 'Full effect', percent: a => `+${a}%`, max: 'Max level',
     nitroAbout: 'Press the nitro button while driving for a short burst of speed.', duration: 'Duration', seconds: n => `${n} seconds`, owned: 'You have', buyOne: 'Buy one',
     factory: 'Factory', sun: 'Sun', mint: 'Mint', snow: 'Snow', berry: 'Berry', sky: 'Sky', coal: 'Coal', copper: 'Copper', free: 'Free', ownedPaint: 'Owned', buyPaint: 'Buy and use', usePaint: 'Use this color', usingPaint: 'Current color',
     sound: 'Sound', music: 'Music', effects: 'Effects', mute: 'Mute all sound', language: 'Language', autosave: 'Changes are saved right away.',
@@ -275,18 +286,21 @@ const ICONS = {
 const icon = (name, size = 24, cls = '') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 const coin = '<i class="coin"></i>';
 
-const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#1b2a33"/><circle r="${r - 3}" fill="none" stroke="#3d4e58" stroke-width="3" stroke-dasharray="5 4"/><circle r="${r * .52}" fill="#d9dfdc"/><circle r="${r * .2}" fill="#1b2a33"/></g>`;
+const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#1b2a33"/><circle r="${r - 3}" fill="none" stroke="#3d4e58" stroke-width="3" stroke-dasharray="5 4"/><circle r="${r * .56}" fill="#d9dfdc"/><path d="M${-r * .4} 0H${r * .4}M0 ${-r * .4}V${r * .4}" stroke="#1b2a33" stroke-width="${r * .16}" stroke-linecap="round"/><circle r="${r * .17}" fill="#1b2a33"/></g>`;
 const driver = (x, y) => `<path d="M${x - 11} ${y + 28}q0-16 11-16t11 16z" fill="#0c727c"/><circle cx="${x}" cy="${y}" r="12" fill="#ffc62e" stroke="#1b2a33" stroke-width="3"/><path d="M${x + 1} ${y - 4}h11v8h-9z" fill="#1b2a33"/>`;
 function carArt(id, color) {
   const line = 'stroke="#1b2a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
   const bodies = {
+    /* Same proportions as LightweightBuggy in lib/game: 76 units per meter, chassis origin at (120, 62.2) */
     lightweightBuggy: `
-      <path d="M62 66L88 22h48l30 44" fill="none" ${line} stroke-width="6"/>${driver(112, 46)}
-      <path d="M58 100L74 84M182 100L168 82" ${line} stroke-width="6"/>
-      <path d="M28 64l32-4 24 12h54l22-10 48 14 8 14-34 6H60L34 86z" fill="${color}" ${line}/>
-      <path d="M86 80h62" stroke="#fff4da" stroke-width="5" stroke-linecap="round"/>
-      <path d="M28 64l-8-20 24 4 10 12" fill="${color}" ${line}/><circle cx="205" cy="80" r="5" fill="#ffc62e" ${line} stroke-width="3"/>
-      ${wheel(56, 101, 22)}${wheel(184, 101, 22)}`,
+      ${driver(108, 26)}
+      <path d="M58 47L83.500 4.500h48L162 47" fill="none" ${line} stroke-width="7"/><path d="M83.500 4.500L96 46" ${line}/>
+      <path d="M92-3h32" ${line} stroke-width="6"/><circle cx="98" cy="-3" r="4" fill="#ffc62e"/><circle cx="118" cy="-3" r="4" fill="#ffc62e"/>
+      <path d="M44 46L34 24l24 5 8 16" fill="${color}" ${line}/>
+      <path d="M37 71V50q1-5 8-6l28-1 14 7h50l20-8q30 2 42 11 6 5 3 11l-9 13H60z" fill="${color}" ${line}/>
+      <path d="M94 61h50" stroke="#fff4da" stroke-width="6" stroke-linecap="round"/><path d="M90 79h62" ${line} stroke-width="7"/>
+      <circle cx="196" cy="54" r="6" fill="#ffc62e" stroke="#1b2a33" stroke-width="3"/>
+      ${wheel(55.4, 90.3, 32.7)}${wheel(184.6, 90.3, 32.7)}`,
     winterRallyCar: `
       <path d="M26 58l-8-18h26l6 16" fill="${color}" ${line}/>
       <path d="M20 100V66q2-8 12-10l30-4 26-26h54l30 28 40 8q12 3 12 14v24z" fill="${color}" ${line}/>
@@ -296,14 +310,14 @@ function carArt(id, color) {
       <circle cx="207" cy="70" r="6" fill="#ffc62e" ${line} stroke-width="3"/><circle cx="221" cy="76" r="5" fill="#ffc62e" ${line} stroke-width="3"/>
       ${wheel(60, 104, 19)}${wheel(182, 104, 19)}`,
     bigWheelOffRoader: `
-      <path d="M58 90V68M182 90V68" ${line} stroke-width="8"/>
-      <path d="M24 42h64V10h58l20 30 46 6v28H24z" fill="${color}" ${line}/>
-      <path d="M98 19h20v21H98zM126 19h15l13 21h-28z" fill="#cfe9f2" ${line} stroke-width="3"/>
-      <path d="M96 5h44" ${line} stroke-width="6"/><circle cx="104" cy="4" r="4" fill="#ffc62e"/><circle cx="120" cy="4" r="4" fill="#ffc62e"/><circle cx="136" cy="4" r="4" fill="#ffc62e"/>
-      <path d="M24 60h188" stroke="#fff4da" stroke-width="5"/><path d="M210 74h12V58" fill="none" ${line} stroke-width="5"/>
-      ${wheel(58, 90, 33)}${wheel(182, 90, 33)}`,
+      <path d="M56 84V58M186 84V58" ${line} stroke-width="8"/>
+      <path d="M20 32h68V0h58l20 30 50 6v28H20z" fill="${color}" ${line}/>
+      <path d="M98 9h20v21H98zM126 9h15l13 21h-28z" fill="#cfe9f2" ${line} stroke-width="3"/>
+      <path d="M96-5h44" ${line} stroke-width="6"/><circle cx="104" cy="-6" r="4" fill="#ffc62e"/><circle cx="120" cy="-6" r="4" fill="#ffc62e"/><circle cx="136" cy="-6" r="4" fill="#ffc62e"/>
+      <path d="M24 44h188" stroke="#fff4da" stroke-width="5"/><path d="M216 60h12V46" fill="none" ${line} stroke-width="5"/>
+      ${wheel(56, 82, 41)}${wheel(186, 82, 41)}`,
   };
-  return `<svg viewBox="0 -2 240 128" role="img" aria-label="${t(id)}">${bodies[id]}</svg>`;
+  return `<svg viewBox="0 -14 240 140" role="img" aria-label="${t(id)}">${bodies[id]}</svg>`;
 }
 
 function sceneArt(id) {
@@ -312,7 +326,7 @@ function sceneArt(id) {
     dirtHills: `<rect width="844" height="390" fill="#8fd0de"/><circle cx="668" cy="84" r="38" fill="#ffe08a"/>
       <path d="M90 74h96a18 18 0 000-36 30 30 0 00-56-6 22 22 0 00-40 42zM430 52h70a13 13 0 000-26 22 22 0 00-41-4 16 16 0 00-29 30z" fill="#f4fbf7"/>
       <path d="M0 214Q120 90 250 190T500 176 844 150V390H0Z" fill="#79b9a4"/><path d="M0 244Q160 160 330 228T640 210 844 196V390H0Z" fill="#5c9c6b"/>
-      <path d="${ground}" fill="#a8683a"/><path d="M0 330Q200 292 420 322T844 306V390H0Z" fill="#85502b"/>
+      <path d="${ground}" fill="#b7784b"/><path d="M0 330Q200 292 420 322T844 306V390H0Z" fill="#8b4e32"/>
       <path d="M0 262C90 214 170 268 260 266H590C680 266 720 218 844 236" fill="none" stroke="#6fae3d" stroke-width="16"/>`,
     ice: `<rect width="844" height="390" fill="#b9dcec"/><circle cx="668" cy="80" r="32" fill="#f7fbfa"/>
       <path d="M0 230L110 88l70 82 90-124 120 152 100-104 130 128 90-88 134 110V390H0Z" fill="#86b3cd"/>
@@ -335,6 +349,7 @@ function sceneArt(id) {
 const act = (name, arg = '') => `data-act="${name}" data-arg="${arg}"`;
 const off = condition => condition ? 'disabled' : '';
 const balance = () => `<div class="chip" aria-label="${t('nitro')}">${icon('nitro', 20)}${num(state.nitro)}</div><div class="chip">${coin}${num(state.coins)}</div>`;
+const tiles = rows => `<dl class="tiles">${rows.map(([label, value, cls = '']) => `<div class="${cls}"><dt>${t(label)}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
 const price = value => `${coin}${num(value)}`;
 const stat = (label, value, bonus = 0) => `<div class="stat"><span>${label}</span><div class="meter"><i style="width:${value}%"></i><i style="width:${Math.min(bonus, 100 - value)}%"></i></div></div>`;
 const inner = (title, body, cls = '') => `<section class="screen inner ${cls}" data-land="${state.terrain}"><header class="bar"><button class="icon" aria-label="${t('back')}" ${act('go', 'home')}>${icon('back', 26, 'flip')}</button><h1>${title}</h1><span class="gap"></span>${balance()}</header><div class="body">${body}</div></section>`;
@@ -352,11 +367,11 @@ const shopTabs = {
     const level = state.levels[id], full = level === costs.length;
     return `<article class="card"><div class="up"><span class="badge">${icon(id, 28)}</span><div><h2>${t(id)}</h2><p>${t('level', num(level), num(costs.length))}</p></div></div>
       <div class="pips">${costs.map((_, i) => `<i class="${i < level ? 'full' : ''}"></i>`).join('')}</div><p>${t(`${id}Effect`)}</p>
-      <p class="change">${full ? t('maxChange', num(level * 10)) : t('change', num(level * 10), num(level * 10 + 10))}</p>
+      ${tiles(full ? [['fullEffect', t('percent', num(level * 10))]] : [['now', t('percent', num(level * 10))], ['next', t('percent', num(level * 10 + 10)), 'next']])}
       <button class="btn buy" ${act('upgrade', id)} ${off(full || state.busy)}>${full ? t('max') : state.busy ? t('saving') : `${t('upgrade')} ${price(costs[level])}`}</button></article>`;
   }).join('')}</div>`,
-  nitro: () => `<div class="panel split"><div class="nitro-art">${icon('nitro', 150)}</div><div><h2>${t('nitro')}</h2><p style="margin:0">${t('nitroAbout')}</p>
-    <dl class="facts"><dt>${t('duration')}</dt><dd>${t('seconds', num(NITRO.seconds))}</dd><dt>${t('owned')}</dt><dd>${num(state.nitro)}</dd></dl>
+  nitro: () => `<div class="panel split"><div class="nitro-art">${icon('nitro', 150)}</div><div><h2>${t('nitro')}</h2><p class="box" style="margin:0;padding-block:10px">${t('nitroAbout')}</p>
+    ${tiles([['duration', t('seconds', num(NITRO.seconds))], ['owned', num(state.nitro)]])}
     <button class="btn buy" ${act('buyNitro')} ${off(state.busy)}>${state.busy ? t('saving') : `${t('buyOne')} ${price(NITRO.price)}`}</button></div></div>`,
   paint: () => {
     const vehicle = state.paintVehicle, current = paintOf(vehicle), shown = state.preview ?? current, owned = state.paints.includes(shown);
@@ -367,7 +382,7 @@ const shopTabs = {
   },
 };
 
-const slider = (key, label) => `<label class="field ${state.muted ? 'off' : ''}"><span>${label}</span><output>${num(state[key])}</output><input type="range" min="0" max="100" value="${state[key]}" data-slider="${key}"></label>`;
+const slider = (key, label) => `<label class="box field ${state.muted ? 'off' : ''}"><span>${label}</span><output>${num(state[key])}</output><input type="range" min="0" max="100" value="${state[key]}" data-slider="${key}"></label>`;
 
 const screens = {
   home: () => `<div class="scenery">${sceneArt(state.terrain)}</div><section class="screen home">
@@ -376,12 +391,12 @@ const screens = {
     <div class="plate"><strong>${t(state.vehicle)} · ${t(state.terrain)}</strong><br>${recordText(state.vehicle, state.terrain)}</div>
     <div class="dock">${[['vehicles', 'car'], ['terrains', 'hill'], ['shop', 'cart']].map(([id, mark]) => `<button class="tile" ${act('go', id)}>${icon(mark, 30)}${t(id)}</button>`).join('')}<button class="btn go" ${act('drive')}>${t('start')}</button></div></section>`,
   vehicles: () => inner(t('vehicles'), `<div class="cards">${Object.entries(VEHICLES).map(([id, v]) => `<article class="${cardClass('vehicle', id)}">${lockMark('vehicle', id)}<div class="art">${carArt(id, paintHex(id, paintOf(id)))}</div><h2>${t(id)}</h2>
-    ${stat(t('speed'), v.speed)}${stat(t('accel'), v.accel, state.levels.engine * 6)}${stat(t('grip'), v.grip, state.levels.tires * 6)}<p class="trait">${t(`${id}Trait`)}</p>${choiceButton('vehicle', id, v.price)}</article>`).join('')}</div>`),
+    ${stat(t('speed'), v.speed)}${stat(t('accel'), v.accel, state.levels.engine * 6)}${stat(t('grip'), v.grip, state.levels.tires * 6)}<p class="box">${t(`${id}Trait`)}</p>${choiceButton('vehicle', id, v.price)}</article>`).join('')}</div>`),
   terrains: () => inner(t('terrains'), `<div class="cards">${Object.entries(TERRAINS).map(([id, land]) => `<article class="${cardClass('terrain', id)}">${lockMark('terrain', id)}<div class="view">${sceneArt(id)}</div><h2>${t(id)}</h2>
-    ${stat(t('surfaceGrip'), land.grip)}${stat(t('resistance'), land.resistance)}<p>${t(state.vehicle)}<br>${recordText(state.vehicle, id)}</p>${choiceButton('terrain', id, land.price)}</article>`).join('')}</div>`),
+    ${stat(t('surfaceGrip'), land.grip)}${stat(t('resistance'), land.resistance)}<p class="box"><strong>${t(state.vehicle)}</strong>${recordText(state.vehicle, id)}</p>${choiceButton('terrain', id, land.price)}</article>`).join('')}</div>`),
   shop: () => inner(t('shop'), `<div class="shop"><div class="tabs" role="tablist">${Object.keys(shopTabs).map(id => `<button role="tab" aria-selected="${id === state.shopTab}" ${act('tab', id)}>${icon(id)}${t(id)}</button>`).join('')}</div>${shopTabs[state.shopTab]()}</div>`),
-  settings: () => inner(t('settings'), `<div class="panel split settings"><div><h2>${t('sound')}</h2>${slider('music', t('music'))}${slider('effects', t('effects'))}<button class="switch" role="switch" aria-checked="${state.muted}" ${act('mute')}>${t('mute')}<i></i></button></div>
-    <div><h2>${t('language')}</h2><div class="seg"><button aria-pressed="${state.lang === 'fa'}" lang="fa" ${act('lang', 'fa')}>فارسی</button><button aria-pressed="${state.lang === 'en'}" lang="en" ${act('lang', 'en')}>English</button></div><p class="note">${t('autosave')}</p></div></div>`),
+  settings: () => inner(t('settings'), `<div class="panel split settings"><div><h2>${t('sound')}</h2>${slider('music', t('music'))}${slider('effects', t('effects'))}<button class="box switch" role="switch" aria-checked="${state.muted}" ${act('mute')}>${t('mute')}<i></i></button></div>
+    <div><h2>${t('language')}</h2><div class="seg"><button aria-pressed="${state.lang === 'fa'}" lang="fa" ${act('lang', 'fa')}>فارسی</button><button aria-pressed="${state.lang === 'en'}" lang="en" ${act('lang', 'en')}>English</button></div><p class="box note">${t('autosave')}</p></div></div>`),
   drive: () => {
     const { run } = state, boosting = run.boost > 0;
     return `<div class="scenery">${sceneArt(state.terrain)}</div><section class="hud"><div class="car">${carArt(state.vehicle, paintHex(state.vehicle, paintOf(state.vehicle)))}</div>
@@ -393,8 +408,8 @@ const screens = {
   results: () => {
     const r = state.result;
     return `<div class="scenery">${sceneArt(r.terrain)}</div><div class="veil"><section class="dialog result"><div class="row" style="align-items:center;justify-content:space-between"><h2>${t(r.reason)}</h2>${r.isRecord ? `<span class="ribbon">${t('newRecord')}</span>` : ''}</div>
-      <div class="big">${t('meters', num(r.distance))}</div><p>${recordText(r.vehicle, r.terrain)}</p>
-      <dl class="facts"><dt>${t('vehicle')}</dt><dd>${t(r.vehicle)}</dd><dt>${t('terrain')}</dt><dd>${t(r.terrain)}</dd><dt>${t('coinsEarned')}</dt><dd>${num(r.coins)}</dd></dl>
+      <div class="box big">${t('meters', num(r.distance))}<span>${recordText(r.vehicle, r.terrain)}</span></div>
+      ${tiles([['vehicle', t(r.vehicle)], ['terrain', t(r.terrain)], ['coinsEarned', num(r.coins)]])}
       <div class="row"><button class="btn go" ${act('drive')}>${t('restart')}</button><button class="btn" ${act('share')}>${t('share')}</button><button class="btn quiet" ${act('go', 'home')}>${t('exit')}</button></div></section></div>`;
   },
   loading: () => `<div class="center" role="status"><svg class="wheel" width="84" height="84" viewBox="-42 -42 84 84" aria-hidden="true">${wheel(0, 0, 40)}<path d="M0-20V20M-20 0H20" stroke="#1b2a33" stroke-width="4"/></svg><p>${t('loading')}</p></div>`,
@@ -413,7 +428,7 @@ const dialogs = {
   saveFail: () => box(t('saveFail'), t('saveFailText'), `<button class="btn go" ${act('retrySave')}>${t('retry')}</button><button class="btn quiet" ${act('close')}>${t('cancel')}</button>`),
   share: () => `<div class="veil"><section class="sheet" role="dialog" aria-modal="true" aria-label="${t('shareTitle')}"><strong>${t('shareTitle')}</strong><pre dir="rtl" lang="fa">${shareText()}</pre><div class="row" style="align-items:center;justify-content:space-between"><span>${t('shareNote')}</span><button class="btn quiet" style="flex:none" ${act('close')}>${t('close')}</button></div></section></div>`,
 };
-const box = (title, text, buttons) => `<div class="veil"><section class="dialog" role="dialog" aria-modal="true" aria-label="${title}"><h2>${title}</h2><p>${text}</p><div class="row">${buttons}</div></section></div>`;
+const box = (title, text, buttons) => `<div class="veil"><section class="dialog" role="dialog" aria-modal="true" aria-label="${title}"><h2>${title}</h2><p class="box">${text}</p><div class="row">${buttons}</div></section></div>`;
 
 /* ---------- Behavior ---------- */
 let toastTimer, retryPurchase;
