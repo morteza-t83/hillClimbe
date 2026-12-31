@@ -8,7 +8,7 @@ void main() {
   testWidgets('startup honors the ENABLE_PREVIEW Dart define', (tester) async {
     const showPreview = bool.fromEnvironment('ENABLE_PREVIEW');
     app.main();
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(
       find.byType(BuggyTerrainPreview),
@@ -20,20 +20,26 @@ void main() {
     );
   });
 
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('launches playable game screen with pause and resume controls', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const HillClimbeApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byKey(const Key('gas_pedal')), findsOneWidget);
+    expect(find.byKey(const Key('brake_pedal')), findsOneWidget);
+    expect(find.byKey(const Key('pause_button')), findsOneWidget);
+    expect(find.byKey(const Key('restart_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('pause_button')));
+    await tester.pump();
+
+    expect(find.byKey(const Key('resume_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('resume_button')));
+    await tester.pump();
+
+    expect(find.byKey(const Key('resume_button')), findsNothing);
+    expect(find.byKey(const Key('gas_pedal')), findsOneWidget);
   });
 }
