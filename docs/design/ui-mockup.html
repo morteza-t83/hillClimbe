@@ -135,16 +135,51 @@ svg { display: block; flex-shrink: 0; }
 .swatches button[aria-pressed=true] { background: var(--cream-deep); box-shadow: inset 0 0 0 3px var(--ink); }
 
 /* Settings */
-.field { display: grid; grid-template-columns: 1fr auto; font-weight: 700; padding: 6px var(--s3) 0; }
-.field input { grid-column: 1 / -1; width: 100%; height: 40px; margin: 0; accent-color: var(--teal); }
+.field { display: grid; grid-template-columns: 1fr auto; font-weight: 700; padding: var(--s2) var(--s3) 0; }
+/* Volume: a wheel that rolls along a road */
+.field input { --forward: to right; grid-column: 1 / -1; width: 100%; height: 48px; margin: 0; appearance: none; background: none; border-radius: 12px; cursor: pointer; }
+[dir=rtl] .field input { --forward: to left; }
+.field input::-webkit-slider-runnable-track {
+  --edge: calc(var(--level) * (100% - 38px) + 19px);
+  height: 20px; border-radius: 10px; border: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, #fff4da 0 10px, transparent 10px 20px) center / 100% 2px no-repeat,
+    linear-gradient(var(--forward), var(--teal) var(--edge), #b9a87e var(--edge));
+}
+.field input::-moz-range-track {
+  box-sizing: border-box; width: 100%;
+  --edge: calc(var(--level) * (100% - 38px) + 19px);
+  height: 20px; border-radius: 10px; border: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg, #fff4da 0 10px, transparent 10px 20px) center / 100% 2px no-repeat,
+    linear-gradient(var(--forward), var(--teal) var(--edge), #b9a87e var(--edge));
+}
+.field input::-webkit-slider-thumb {
+  appearance: none; margin-top: -12px;
+  width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: grab;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Ccircle r='20' fill='%231b2a33'/%3E%3Ccircle r='17' fill='none' stroke='%2361747f' stroke-width='3' stroke-dasharray='4 3.6'/%3E%3Ccircle r='11.5' fill='%23fff4da'/%3E%3Cpath d='M-8 0H8M0-8V8' stroke='%231b2a33' stroke-width='3.4' stroke-linecap='round'/%3E%3Ccircle r='3.6' fill='%23d23f1d'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(var(--roll));
+}
+.field input::-moz-range-thumb {
+  width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: grab;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Ccircle r='20' fill='%231b2a33'/%3E%3Ccircle r='17' fill='none' stroke='%2361747f' stroke-width='3' stroke-dasharray='4 3.6'/%3E%3Ccircle r='11.5' fill='%23fff4da'/%3E%3Cpath d='M-8 0H8M0-8V8' stroke='%231b2a33' stroke-width='3.4' stroke-linecap='round'/%3E%3Ccircle r='3.6' fill='%23d23f1d'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(var(--roll));
+}
+.field input:active::-webkit-slider-thumb { cursor: grabbing; }
+.field input:active::-moz-range-thumb { cursor: grabbing; }
+.label { display: flex; align-items: center; gap: var(--s2); }
+.field output { min-width: 44px; text-align: center; background: var(--ink); color: var(--cream); border-radius: 8px; padding: 1px var(--s2); }
 .field.off { opacity: .55; }
 .switch { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 var(--s3); font-weight: 700; width: 100%; }
 .field, .switch { font-size: var(--text); }
-.switch i { width: 58px; height: 32px; border-radius: 16px; background: #a79c80; padding: 4px; display: flex; }
-.switch i::after { content: ""; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
-.switch[aria-checked=true] i { background: var(--teal); justify-content: flex-end; }
-.settings .seg button { background: var(--cream-deep); font-size: 16px; }
-.settings .seg button[aria-pressed=true] { background: var(--ink); }
+.switch .slot { width: 84px; height: 38px; border-radius: 19px; background: var(--teal); border: 3px solid var(--ink); padding: 2px; display: flex; }
+.switch .knob { width: 40px; height: 28px; border-radius: 14px; background: var(--cream); color: var(--ink); display: grid; place-items: center; box-shadow: inset 0 -3px 0 #c4ae7c; }
+.switch[aria-checked=true] .slot { background: var(--go); justify-content: flex-end; }
+.settings .seg { background: var(--ink); border-radius: 14px; padding: 5px; gap: 5px; }
+.settings .seg button { background: none; color: var(--cream); font-size: 16px; position: relative; }
+.settings .seg button[aria-pressed=true] { background: none; color: var(--ink); }
+.seg .knob { position: absolute; inset: 0; border-radius: 10px; background: var(--coin); box-shadow: inset 0 -4px 0 var(--coin-edge); }
+.seg .word { position: relative; }
 .note { margin: 0; color: var(--ink-soft); }
 
 /* Driving HUD: physical left/right, pedals do not mirror */
@@ -275,6 +310,7 @@ const recordText = (vehicle, terrain) => recordOf(vehicle, terrain) ? t('record'
 /* ---------- Original artwork ---------- */
 const ICONS = {
   back: '<path d="M15 5l-7 7 7 7"/>', gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2M5.3 5.3l2.2 2.2M16.5 16.5l2.2 2.2M18.7 5.3l-2.2 2.2M7.5 16.5l-2.2 2.2"/><circle cx="12" cy="12" r="6.6"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', effects: '<path d="M4 9v6h4l6 5V4L8 9zM17.500 8.500a5 5 0 010 7M20 5.500a9 9 0 010 13"/>', silent: '<path d="M4 9v6h4l6 5V4L8 9zM18 9l5 6M23 9l-5 6"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   car: '<path d="M3 15v-3l4-1 3-4h6l3 4 2 1v3z"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="17" cy="16.5" r="2.5"/>',
   hill: '<path d="M2 19c4 0 5-10 9-10s4 5 6 5 3-2 5-2v7z"/>', cart: '<path d="M3 4h3l2.5 11h9.5l2-8H7"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>',
@@ -382,7 +418,10 @@ const shopTabs = {
   },
 };
 
-const slider = (key, label) => `<label class="box field ${state.muted ? 'off' : ''}"><span>${label}</span><output>${num(state[key])}</output><input type="range" min="0" max="100" value="${state[key]}" data-slider="${key}"></label>`;
+/* The wheel turns as far as it travels: about 320 px of road, 19 px radius, reversed in right-to-left. */
+const sliderStyle = value => `--level:${value / 100};--roll:${value * (state.lang === 'fa' ? -1 : 1) * 3.2 / 19}rad`;
+const slider = (key, label) => `<label class="box field ${state.muted ? 'off' : ''}"><span class="label">${icon(key, 20)}${label}</span><output>${num(state[key])}</output><input type="range" min="0" max="100" value="${state[key]}" style="${sliderStyle(state[key])}" data-slider="${key}"></label>`;
+const language = (id, name) => `<button aria-pressed="${state.lang === id}" lang="${id}" ${act('lang', id)}>${state.lang === id ? '<i class="knob" data-knob="lang"></i>' : ''}<span class="word">${name}</span></button>`;
 
 const screens = {
   home: () => `<div class="scenery">${sceneArt(state.terrain)}</div><section class="screen home">
@@ -395,8 +434,8 @@ const screens = {
   terrains: () => inner(t('terrains'), `<div class="cards">${Object.entries(TERRAINS).map(([id, land]) => `<article class="${cardClass('terrain', id)}">${lockMark('terrain', id)}<div class="view">${sceneArt(id)}</div><h2>${t(id)}</h2>
     ${stat(t('surfaceGrip'), land.grip)}${stat(t('resistance'), land.resistance)}<p class="box"><strong>${t(state.vehicle)}</strong>${recordText(state.vehicle, id)}</p>${choiceButton('terrain', id, land.price)}</article>`).join('')}</div>`),
   shop: () => inner(t('shop'), `<div class="shop"><div class="tabs" role="tablist">${Object.keys(shopTabs).map(id => `<button role="tab" aria-selected="${id === state.shopTab}" ${act('tab', id)}>${icon(id)}${t(id)}</button>`).join('')}</div>${shopTabs[state.shopTab]()}</div>`),
-  settings: () => inner(t('settings'), `<div class="panel split settings"><div><h2>${t('sound')}</h2>${slider('music', t('music'))}${slider('effects', t('effects'))}<button class="box switch" role="switch" aria-checked="${state.muted}" ${act('mute')}>${t('mute')}<i></i></button></div>
-    <div><h2>${t('language')}</h2><div class="seg"><button aria-pressed="${state.lang === 'fa'}" lang="fa" ${act('lang', 'fa')}>فارسی</button><button aria-pressed="${state.lang === 'en'}" lang="en" ${act('lang', 'en')}>English</button></div><p class="box note">${t('autosave')}</p></div></div>`),
+  settings: () => inner(t('settings'), `<div class="panel split settings"><div><h2>${t('sound')}</h2>${slider('music', t('music'))}${slider('effects', t('effects'))}<button class="box switch" role="switch" aria-checked="${state.muted}" ${act('mute')}><span class="label">${icon('silent', 20)}${t('mute')}</span><span class="slot"><i class="knob" data-knob="mute">${icon(state.muted ? 'silent' : 'effects', 20)}</i></span></button></div>
+    <div><h2>${t('language')}</h2><div class="seg">${language('fa', 'فارسی')}${language('en', 'English')}</div><p class="box note">${t('autosave')}</p></div></div>`),
   drive: () => {
     const { run } = state, boosting = run.boost > 0;
     return `<div class="scenery">${sceneArt(state.terrain)}</div><section class="hud"><div class="car">${carArt(state.vehicle, paintHex(state.vehicle, paintOf(state.vehicle)))}</div>
@@ -519,16 +558,29 @@ function render() {
   const next = state.dialog ? phone.querySelector('[role=dialog] button') : key && document.querySelector(key);
   next?.focus({ preventScroll: true });
 }
+const knobPositions = () => Object.fromEntries([...phone.querySelectorAll('[data-knob]')].map(knob => [knob.dataset.knob, knob.getBoundingClientRect().left]));
+function slideKnobs(before) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const scale = phone.getBoundingClientRect().width / 844;
+  /* A longer distance means the language change mirrored the page, so skip the slide. */
+  for (const knob of phone.querySelectorAll('[data-knob]')) {
+    const distance = (before[knob.dataset.knob] - knob.getBoundingClientRect().left) / scale;
+    if (Math.abs(distance) > 0 && Math.abs(distance) < 200) knob.animate([{ transform: `translateX(${distance}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+  }
+}
 document.addEventListener('click', event => {
   const target = event.target.closest('[data-act]');
   if (!target) return;
+  const before = knobPositions();
   actions[target.dataset.act](target.dataset.arg);
   render();
+  if (['mute', 'lang'].includes(target.dataset.act)) slideKnobs(before);
 });
 document.addEventListener('input', event => {
   const key = event.target.dataset.slider;
   if (!key) return;
   state[key] = Number(event.target.value);
+  event.target.style.cssText = sliderStyle(state[key]);
   event.target.previousElementSibling.textContent = num(state[key]);
 });
 function resize() {
