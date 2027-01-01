@@ -11,7 +11,7 @@ import 'package:hill_climbe/game/terrains/terrain.dart';
 import 'package:hill_climbe/game/vehicles/lightweight_buggy.dart';
 import 'package:hill_climbe/model/run_result.dart';
 
-class _FlatTestTerrain implements Terrain {
+class _FlatTestTerrain extends Terrain {
   const _FlatTestTerrain();
 
   static const double _sectionLength = 40.0;
@@ -80,6 +80,46 @@ RunConfig _flatConfig({
 
 void main() {
   group('RunSimulation', () {
+    test('coins follow the loaded bridge deck', () {
+      final seed = Iterable<int>.generate(100)
+          .firstWhere((seed) => DirtHills(seed: seed).pieceIndexAt(1) == 7);
+      final track = DirtHills(seed: seed);
+      late Body ground;
+      final simulation = RunSimulation(
+        RunConfig(
+          vehicleId: LightweightBuggy.definition.id,
+          terrainId: DirtHills.definition.id,
+          terrain: track,
+          vehicleFactory: (world, position) {
+            ground = world.bodies.singleWhere(
+              (body) =>
+                  body.bodyType == BodyType.static && body.position.x == 36,
+            );
+            return LightweightBuggy.spawn(world, position);
+          },
+        ),
+      );
+      addTearDown(simulation.dispose);
+      final pickups = simulation.activePickups
+          .where((item) => item.position.x > 44 && item.position.x < 64)
+          .toList();
+      expect(pickups, isNotEmpty);
+      final before = [for (final item in pickups) item.position.y];
+      _stepDuration(simulation, 0.5);
+      var largestMove = 0.0;
+      for (var i = 0; i < pickups.length; i++) {
+        final item = pickups[i];
+        final offset = item.type == PickupType.fuel ? 1.25 : 1.1;
+        final deck = track.pickupSurfaceYAt(item.position.x, ground);
+        expect(item.position.y, closeTo(deck - offset, 0.001));
+        largestMove = math.max(
+          largestMove,
+          (item.position.y - before[i]).abs(),
+        );
+      }
+      expect(largestMove, greaterThan(0.005));
+    });
+
     test('accelerates forward on gas and slows down on brake', () {
       final simulation = RunSimulation(_flatConfig());
       addTearDown(simulation.dispose);
@@ -102,7 +142,7 @@ void main() {
 
     test('produces consistent results across 30, 60, and 120 FPS', () {
       RunSnapshot runAtFps(double fps) {
-        final sim = RunSimulation(RunConfig.starter());
+        final sim = RunSimulation(RunConfig.starter(terrainSeed: 42));
         addTearDown(sim.dispose);
 
         sim.setInput(const ControlInput(gas: true));

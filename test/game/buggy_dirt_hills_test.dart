@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hill_climbe/game/terrains/dirt_hills.dart';
@@ -21,7 +23,7 @@ void main() {
     expect(buggy.position.x, closeTo(track.spawnPosition.x, 0.1));
     expect(buggy.angle, closeTo(0, 0.05));
 
-    for (var frame = 0; frame < 130; frame++) {
+    for (var frame = 0; frame < 160; frame++) {
       buggy.setDriveInput(accelerator: 1, brake: 0);
       world.stepDt(1 / 60);
     }
@@ -30,13 +32,14 @@ void main() {
     expect(buggy.linearVelocity.x, greaterThan(1));
   });
 
-  test('surface heights follow slopes and repeat without loaded bodies', () {
-    const Terrain terrain = DirtHills();
+  test('surface heights follow the three waves and valley', () {
+    const terrain = DirtHills();
     expect(terrain.surfaceYAt(-1), 0);
-    expect(terrain.surfaceYAt(15), closeTo(-1.6, 0.0001));
+    expect(terrain.surfaceYAt(8), closeTo(-0.9, 0.0001));
+    expect(terrain.surfaceYAt(17), closeTo(-0.9, 0.0001));
+    expect(terrain.surfaceYAt(26), closeTo(-0.9, 0.0001));
     expect(terrain.surfaceYAt(36), 0);
-    expect(terrain.surfaceYAt(41.5), closeTo(0.85, 0.0001));
-    expect(terrain.surfaceYAt(159), closeTo(-1.6, 0.0001));
+    expect(terrain.surfaceYAt(36 + 18), closeTo(3, 0.0001));
   });
 
   test('the starting barrier stops a buggy reversing off the track', () {
@@ -136,56 +139,118 @@ void main() {
     );
   }
 
-  test('the buggy drives through a repeatable cycle of dirt hills', () {
-    const track = DirtHills();
-    const Terrain terrain = track;
-    const sectionCount = 4;
-    final cycleEnd = DirtHills.sectionLength * sectionCount;
-    expect(terrain.sectionIndexAt(-1), 0);
-    expect(terrain.sectionIndexAt(cycleEnd - 0.1), sectionCount - 1);
-    expect(terrain.sectionIndexAt(cycleEnd), sectionCount);
-    final profiles = [
-      for (var index = 0; index < sectionCount; index++)
-        track.section(index).profile,
-    ];
-    for (var index = 0; index < sectionCount; index++) {
-      for (var previous = 0; previous < index; previous++) {
-        expect(profiles[index], isNot(orderedEquals(profiles[previous])));
-      }
-      expect(
-        DirtHills().section(index + sectionCount).profile,
-        orderedEquals(profiles[index]),
-      );
-    }
-
-    final sceneWorld = Forge2DWorld();
-    for (var index = 0; index <= sectionCount + 2; index++) {
-      final section = track.section(index);
-      final next = track.section(index + 1);
-      expect(
-        section.profile.last.translate(section.startX, 0),
-        next.profile.first.translate(next.startX, 0),
-      );
-      terrain.createSectionBody(sceneWorld.physicsWorld, index);
-    }
-    final Vehicle buggy = LightweightBuggy.spawn(
-      sceneWorld.physicsWorld,
-      terrain.spawnPosition,
+  test('seeded groups include all eight pieces and join smoothly', () {
+    const track = DirtHills(seed: 42);
+    final pieces = List.generate(64, track.pieceIndexAt);
+    expect(pieces, List.generate(64, const DirtHills(seed: 42).pieceIndexAt));
+    expect(
+      pieces,
+      isNot(List.generate(64, const DirtHills(seed: 43).pieceIndexAt)),
     );
-    var groundedFrames = 0;
-    for (var frame = 0; frame < 1200; frame++) {
-      buggy.setDriveInput(accelerator: 1, brake: 0);
-      sceneWorld.update(1 / 60);
-      expect(buggy.position.y, lessThan(6));
-      if (buggy.groundedWheelCount > 0) {
-        groundedFrames++;
+    for (var index = 0; index < pieces.length; index++) {
+      if (index % 8 == 0) {
+        expect(
+          pieces.skip(index).take(8),
+          unorderedEquals(List.generate(8, (i) => i)),
+        );
       }
-      if (buggy.position.x > cycleEnd + 8) {
+      if (index > 0) {
+        expect(pieces[index], isNot(pieces[index - 1]));
+        expect(pieces[index] < 6 || pieces[index - 1] < 6, isTrue);
+      }
+      final endX = (index + 1) * DirtHills.sectionLength;
+      expect(track.surfaceYAt(endX - 0.1), 0);
+      expect(track.surfaceYAt(endX + 0.1), 0);
+    }
+  });
+
+  for (final piece in [6, 7]) {
+    test('bridge ${piece - 5} moves, supports driving, and unloads', () {
+      const track = DirtHills();
+      final world = World(Vector2(0, 8.5));
+      final ground = track.createSectionBody(world, piece);
+      final startX = piece * DirtHills.sectionLength;
+      final plank = world.bodies
+          .where((body) => body != ground)
+          .reduce(
+            (a, b) =>
+                (a.position.x - startX - 18).abs() <
+                    (b.position.x - startX - 18).abs()
+                ? a
+                : b,
+          );
+      final buggy = LightweightBuggy.spawn(world, Vector2(startX + 3, -1.2));
+      for (var frame = 0; frame < 60; frame++) {
+        world.stepDt(1 / 60);
+      }
+      final unloadedHeight = plank.position.y;
+      var deflection = 0.0;
+      for (
+        var frame = 0;
+        frame < 600 && buggy.position.x < startX + 32;
+        frame++
+      ) {
+        buggy.setDriveInput(
+          accelerator: buggy.groundedWheelCount > 0 ? 1 : 0,
+          brake: 0,
+        );
+        world.stepDt(1 / 60);
+        deflection = math.max(deflection, plank.position.y - unloadedHeight);
+      }
+      expect(deflection, greaterThan(0.01));
+      expect(
+        buggy.position.x,
+        greaterThanOrEqualTo(startX + 32),
+        reason:
+            'at ${buggy.position}, angle ${buggy.angle}, speed ${buggy.linearVelocity}, contact ${buggy.groundedWheelCount}',
+      );
+      buggy.removeFrom(world);
+      track.destroySectionBody(world, ground);
+      expect(world.bodies, isEmpty);
+      expect(world.joints, isEmpty);
+    });
+  }
+
+  test('the tall hill allows a full flip and a wheel-first landing', () {
+    const track = DirtHills();
+    final world = World(Vector2(0, 8.5));
+    track.createSectionBody(world, 2);
+    track.createSectionBody(world, 3);
+    final startX = 2 * DirtHills.sectionLength;
+    final buggy = LightweightBuggy.spawn(world, Vector2(startX + 1.2, -0.8));
+    double? takeoffAngle;
+    var fullTurn = false;
+    var landed = false;
+    for (var frame = 0; frame < 400; frame++) {
+      if (buggy.position.x > startX + 21 &&
+          buggy.groundedWheelCount == 0 &&
+          !buggy.chassisTouchesTrack) {
+        takeoffAngle ??= buggy.angle;
+      }
+      final airborne = takeoffAngle != null;
+      final fullTurnAngle = (takeoffAngle ?? 0) - 2 * math.pi;
+      if (airborne && buggy.angle <= fullTurnAngle) fullTurn = true;
+      if (airborne &&
+          (buggy.groundedWheelCount > 0 || buggy.chassisTouchesTrack)) {
+        landed = buggy.groundedWheelCount > 0 && !buggy.chassisTouchesTrack;
         break;
       }
+      // Counter-pedal close to a full rotation to steady the nose.
+      final counter =
+          airborne &&
+          buggy.angle < fullTurnAngle - 0.03 &&
+          buggy.chassis.angularVelocity < -0.6;
+      final rotate =
+          !airborne || (!fullTurn && buggy.angle >= fullTurnAngle - 0.03);
+      buggy.setDriveInput(accelerator: rotate ? 1 : 0, brake: counter ? 1 : 0);
+      world.stepDt(1 / 60);
     }
-
-    expect(groundedFrames, greaterThan(120));
-    expect(buggy.position.x, greaterThan(cycleEnd + 8));
+    expect(takeoffAngle, isNotNull);
+    expect(
+      fullTurn,
+      isTrue,
+      reason: 'angle ${buggy.angle} at ${buggy.position}',
+    );
+    expect(landed, isTrue, reason: 'angle ${buggy.angle} at ${buggy.position}');
   });
 }

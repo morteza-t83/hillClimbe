@@ -3,7 +3,8 @@ import 'dart:ui';
 import 'package:flame_forge2d/flame_forge2d.dart';
 
 /// A deterministic track that the scene can load a section at a time.
-abstract interface class Terrain {
+abstract class Terrain {
+  const Terrain();
   Vector2 get spawnPosition;
 
   /// Find the section at a world x coordinate, clamping before the start to 0.
@@ -13,11 +14,19 @@ abstract interface class Terrain {
   /// unloaded sections. Coordinates before the start use the starting height.
   double surfaceYAt(double x);
 
+  /// Current surface for pickups, including any moving collision bodies.
+  double pickupSurfaceYAt(double x, Body? ground) => surfaceYAt(x);
+
   /// Build collision geometry for a non-negative section index in [world].
   /// Tag the body with its TerrainDefinition for vehicle contact queries.
-  /// The scene owns the returned body and destroys it when unloading.
+  /// The scene passes the returned body back when unloading.
   Body createSectionBody(World world, int index);
 
   /// Draw the same section in world coordinates.
   void renderSection(Canvas canvas, int index);
+
+  void renderLoadedSection(Canvas canvas, int index, Body ground) =>
+      renderSection(canvas, index);
+
+  void destroySectionBody(World world, Body body) => world.destroyBody(body);
 }

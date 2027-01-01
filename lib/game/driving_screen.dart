@@ -803,6 +803,7 @@ class _RunResultOverlay extends StatelessWidget {
     return switch (reason) {
       RunEndReason.rollover => 'اوه! ماشین چپ شد!',
       RunEndReason.outOfFuel => 'باک خالی شد!',
+      RunEndReason.fellOffTrack => 'ماشین از مسیر افتاد!',
       null => 'دور تموم شد!',
     };
   }
@@ -810,6 +811,7 @@ class _RunResultOverlay extends StatelessWidget {
   String _reasonSubtitle(RunEndReason? reason) {
     return switch (reason) {
       RunEndReason.rollover => 'دفعه بعد تو هوا بیشتر حواست به تعادل باشه!',
+      RunEndReason.fellOffTrack => 'برای عبور از پل سرعتت رو کنترل کن.',
       RunEndReason.outOfFuel =>
         'کم مونده بود به گالن بعدی برسی، دوباره امتحان کن!',
       null => 'آماده‌ای رکوردت رو بزنی؟',

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پروتوتایپ تپه‌های خاکی</title>
+<style>
+body{font:16px system-ui;background:#f4f3eb;color:#243829;max-width:1100px;margin:24px auto;padding:0 16px}
+h1{font-size:26px} h2{font-size:18px} button{font:inherit;padding:7px 14px;cursor:pointer}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+article{background:white;border-radius:9px;overflow:hidden} article h2{margin:8px 12px}
+canvas{display:block;width:100%} #strip{overflow:auto;direction:ltr} #route{width:1920px}
+</style>
+<h1>پروتوتایپ تپه‌های خاکی</h1>
+<p>شکل هشت قطعه و افت‌وخیز دو پل را بررسی کن. حرکت پل نمایشی است.</p>
+<section id="cards" aria-label="قطعه‌ها"></section>
+<h2>نمونهٔ اتصال قطعه‌ها</h2>
+<button id="shuffle">ترتیب تازه</button>
+<p id="order" dir="ltr"></p>
+<div id="strip"><canvas id="route" width="1920" height="120"></canvas></div>
+<script>
+const pieces = [
+  ['سه موج کوتاه', [[16,78],[43,60],[73,91],[105,60],[135,91],[167,60],[197,91],[224,78]]],
+  ['درهٔ پهن', [[18,78],[38,67],[55,68],[72,82],[91,106],[112,108],[128,108],[149,106],[168,82],[185,68],[202,67],[222,78]]],
+  ['تپهٔ پرش', [[22,78],[51,74],[86,43],[116,21],[130,23],[165,74],[194,85],[218,78]]],
+  ['سکو با افت کوتاه', [[18,78],[38,73],[59,52],[75,49],[132,49],[144,51],[153,87],[169,89],[198,86],[222,78]]],
+  ['مسیر پله‌ای', [[18,78],[41,78],[53,68],[64,68],[81,68],[93,57],[104,57],[121,57],[133,46],[145,46],[161,46],[178,55],[203,72],[222,78]]],
+  ['سراشیبی موج‌دار', [[22,78],[56,43],[81,44],[116,59],[137,58],[167,79],[185,74],[218,78]]],
+  ['پل کوتاه', [[22,78],[58,66],[87,70]], [[153,70],[181,75],[218,78]], 12],
+  ['پل بلند', [[22,78],[38,70],[53,66]], [[187,66],[207,75],[218,78]], 28],
+];
+const cards = document.querySelector('#cards');
+const views = pieces.map(([name], index) => {
+  const card = document.createElement('article');
+  card.innerHTML = '<h2>' + (index + 1).toLocaleString('fa') + ' · ' + name
+    + '</h2><canvas width="240" height="120" aria-label="' + name + '"></canvas>';
+  cards.append(card);
+  return card.querySelector('canvas').getContext('2d');
+});
+function ground(ctx, points) {
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x,y] = points[i], [nextX,nextY] = points[i+1];
+    ctx.quadraticCurveTo(x,y,(x+nextX)/2,(y+nextY)/2);
+  }
+  const [x,y] = points.at(-1);
+  ctx.lineTo(x,y);
+  ctx.strokeStyle = '#639d3f'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.lineTo(x,120); ctx.lineTo(points[0][0],120); ctx.closePath();
+  ctx.fillStyle = '#a7643e'; ctx.fill();
+}
+function draw(ctx, piece, time) {
+  const [,left,right,depth] = piece;
+  ctx.fillStyle = '#cee9e9'; ctx.fillRect(0,0,240,120);
+  ground(ctx, [[0,78],...left,...(right ? [] : [[240,78]])]);
+  if (!right) return;
+  ground(ctx, [...right,[240,78]]);
+  const [start,y] = left.at(-1), [end] = right[0];
+  const count = depth > 20 ? 16 : 8;
+  const sag = depth * (.75 + .23 * Math.sin(time * 2.8));
+  ctx.lineCap = 'butt';
+  for (let i = 0; i < count; i++) {
+    const a = i / count, b = (i + 1) / count;
+    ctx.beginPath();
+    ctx.moveTo(start+(end-start)*a,y+sag*Math.sin(Math.PI*a));
+    ctx.lineTo(start+(end-start)*b,y+sag*Math.sin(Math.PI*b));
+    ctx.strokeStyle = i % 2 ? '#754829' : '#98623a';
+    ctx.lineWidth = 6; ctx.stroke();
+  }
+}
+const route = document.querySelector('#route').getContext('2d');
+const orderLabel = document.querySelector('#order');
+let order = [0,1,2,3,4,5,6,7];
+document.querySelector('#shuffle').onclick = () => {
+  let next;
+  do {
+    next = order.slice();
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+  } while (Math.abs(next.indexOf(6)-next.indexOf(7)) === 1 || next.join() === order.join());
+  order = next;
+  showOrder();
+};
+function showOrder() {
+  orderLabel.textContent = order.map(i => (i+1).toLocaleString('fa')).join('  →  ');
+}
+function frame(ms) {
+  pieces.forEach((piece,i) => draw(views[i], piece, ms/1000));
+  order.forEach((piece,i) => {
+    route.setTransform(1,0,0,1,i*240,0);
+    draw(route,pieces[piece],ms/1000);
+  });
+  requestAnimationFrame(frame);
+}
+order = [0,1,2,6,3,4,7,5];
+showOrder();
+requestAnimationFrame(frame);
+</script>
