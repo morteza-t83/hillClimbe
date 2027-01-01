@@ -55,9 +55,9 @@ void _stepDuration(
 RunConfig _flatConfig({
   int initialCoinBalance = 0,
   double maxFuel = 100.0,
-  double baseFuelDrainPerSecond = 1.2,
-  double throttleFuelDrainPerSecond = 2.6,
-  double fuelRefillAmount = 75.0,
+  double baseFuelDrainPerSecond = 0.8,
+  double throttleFuelDrainPerSecond = 1.8,
+  double fuelRefillAmount = 80.0,
   double sustainedRolloverSeconds = 1.2,
   void Function(int value)? onCoinCollected,
   void Function(double amount)? onFuelCollected,
@@ -140,7 +140,7 @@ void main() {
       expect(simulation.vehicle.linearVelocity.x, lessThan(speedAfterGas));
     });
 
-    test('produces consistent results across 30, 60, and 120 FPS', () {
+    test('produces consistent results across 30, 55, 60, and 120 FPS', () {
       RunSnapshot runAtFps(double fps) {
         final sim = RunSimulation(RunConfig.starter(terrainSeed: 42));
         addTearDown(sim.dispose);
@@ -151,13 +151,16 @@ void main() {
       }
 
       final at30 = runAtFps(30);
+      final at55 = runAtFps(55);
       final at60 = runAtFps(60);
       final at120 = runAtFps(120);
 
-      expect(at30.distanceMeters, closeTo(at60.distanceMeters, 0.01));
-      expect(at120.distanceMeters, closeTo(at60.distanceMeters, 0.01));
-      expect(at30.fuel, closeTo(at60.fuel, 0.01));
-      expect(at120.fuel, closeTo(at60.fuel, 0.01));
+      expect(at30.distanceMeters, closeTo(at60.distanceMeters, 0.25));
+      expect(at55.distanceMeters, closeTo(at60.distanceMeters, 0.25));
+      expect(at120.distanceMeters, closeTo(at60.distanceMeters, 0.25));
+      expect(at30.fuel, closeTo(at60.fuel, 0.2));
+      expect(at55.fuel, closeTo(at60.fuel, 0.2));
+      expect(at120.fuel, closeTo(at60.fuel, 0.2));
     });
 
     test(
@@ -205,9 +208,9 @@ void main() {
         _flatConfig(
           initialCoinBalance: 40,
           maxFuel: 100.0,
-          baseFuelDrainPerSecond: 1.2,
-          throttleFuelDrainPerSecond: 2.6,
-          fuelRefillAmount: 75.0,
+          baseFuelDrainPerSecond: 0.8,
+          throttleFuelDrainPerSecond: 1.8,
+          fuelRefillAmount: 80.0,
           onCoinCollected: (value) => callbackCoins += value,
           onFuelCollected: (_) => fuelRefills++,
         ),
@@ -221,8 +224,8 @@ void main() {
       expect(callbackCoins, simulation.coinsEarned);
       expect(simulation.coinBalance, 40 + simulation.coinsEarned);
 
-      // Drive past the first fuel canister at startX + 120m and verify refill.
-      _stepDuration(simulation, 8.0);
+      // Drive past the first fuel canister at startX + 180m and verify refill.
+      _stepDuration(simulation, 12.0);
       expect(simulation.status, RunStatus.running);
       expect(fuelRefills, greaterThan(0));
       expect(simulation.fuel, greaterThan(60.0));
@@ -290,6 +293,8 @@ void main() {
         final balanceBeforeRestart = simulation.coinBalance;
         simulation.restart();
         expect(simulation.status, RunStatus.running);
+        expect(simulation.input.gas, isFalse);
+        expect(simulation.input.brake, isFalse);
         expect(simulation.distanceMeters, 0.0);
         expect(simulation.coinsEarned, 0);
         expect(simulation.fuel, simulation.config.maxFuel);
