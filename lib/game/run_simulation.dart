@@ -44,6 +44,7 @@ class RunSimulation {
   RunResult? _result;
 
   double _accumulator = 0.0;
+  double _runTime = 0.0;
   double _startX = 0.0;
   double _maxX = 0.0;
   double _fuel = 0.0;
@@ -149,6 +150,7 @@ class RunSimulation {
     _endReason = null;
     _result = null;
     _accumulator = 0.0;
+    _runTime = 0.0;
     _fuel = config.maxFuel;
     _rolloverTimer = 0.0;
     _coinsEarned = 0;
@@ -179,7 +181,11 @@ class RunSimulation {
       brake: _input.brake ? 1.0 : 0.0,
     );
 
+    for (final ground in _loadedSections.values) {
+      _terrain.updateSectionPhysics(ground, _runTime, dt);
+    }
     _world.stepDt(dt);
+    _runTime += dt;
 
     _currentPosition = _vehicle.position;
 
@@ -309,17 +315,11 @@ class RunSimulation {
     final maxSlot = ((maxX - _startX) / _pickupSlotSpacing).ceil();
 
     for (var slot = minSlot; slot <= maxSlot; slot++) {
-      final existing = _pickupsBySlot[slot];
-      if (existing?.collected ?? false) continue;
+      if (_pickupsBySlot.containsKey(slot)) continue;
       final x = _startX + slot * _pickupSlotSpacing;
       final isFuel = slot % _fuelEveryNSlots == 0;
       final clearance = isFuel ? 0.82 : 0.72;
-      final ground = _loadedSections[_terrain.sectionIndexAt(x)];
-      final y = _terrain.pickupSurfaceYAt(x, ground) - clearance;
-      if (existing != null) {
-        existing.position.y = y;
-        continue;
-      }
+      final y = _terrain.pickupPlacementYAt(x) - clearance;
       final id = '${isFuel ? 'fuel' : 'coin'}_$slot';
       _pickupsBySlot[slot] = PickupItem(
         id: id,

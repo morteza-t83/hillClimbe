@@ -115,7 +115,8 @@ class _AppRunResultOverlay extends StatelessWidget {
     (RunEndReason.rollover, false) =>
       'Keep an eye on your pitch in midair next time!',
     (RunEndReason.fellOffTrack, true) => 'برای عبور از پل سرعتت رو کنترل کن.',
-    (RunEndReason.fellOffTrack, false) => 'Control your speed when crossing bridges.',
+    (RunEndReason.fellOffTrack, false) =>
+      'Control your speed when crossing bridges.',
     (RunEndReason.outOfFuel, true) =>
       'کم مونده بود به گالن بعدی برسی، دوباره امتحان کن!',
     (RunEndReason.outOfFuel, false) =>

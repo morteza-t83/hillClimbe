@@ -170,20 +170,38 @@ void main() {
       final world = World(Vector2(0, 8.5));
       final ground = track.createSectionBody(world, piece);
       final startX = piece * DirtHills.sectionLength;
-      final plank = world.bodies
-          .where((body) => body != ground)
-          .reduce(
-            (a, b) =>
-                (a.position.x - startX - 18).abs() <
-                    (b.position.x - startX - 18).abs()
-                ? a
-                : b,
-          );
+      final planks = world.bodies.where((body) => body != ground).toList();
+      final emptyWorld = World(Vector2(0, 8.5));
+      final emptyGround = track.createSectionBody(emptyWorld, piece);
+      final emptyPlanks = emptyWorld.bodies
+          .where((body) => body != emptyGround)
+          .toList();
+      var elapsed = 0.0;
+      void stepBridges() {
+        track.updateSectionPhysics(ground, elapsed, 1 / 60);
+        track.updateSectionPhysics(emptyGround, elapsed, 1 / 60);
+        world.stepDt(1 / 60);
+        emptyWorld.stepDt(1 / 60);
+        elapsed += 1 / 60;
+      }
+
+      for (var frame = 0; frame < 180; frame++) {
+        stepBridges();
+      }
+      final middlePlank = emptyPlanks[emptyPlanks.length ~/ 2];
+      var minHeight = middlePlank.position.y;
+      var maxHeight = minHeight;
+      for (var frame = 0; frame < 120; frame++) {
+        stepBridges();
+        minHeight = math.min(minHeight, middlePlank.position.y);
+        maxHeight = math.max(maxHeight, middlePlank.position.y);
+      }
+      expect(maxHeight - minHeight, greaterThan(0.015));
       final buggy = LightweightBuggy.spawn(world, Vector2(startX + 3, -1.2));
       for (var frame = 0; frame < 60; frame++) {
-        world.stepDt(1 / 60);
+        stepBridges();
       }
-      final unloadedHeight = plank.position.y;
+      var mostDeflected = 0;
       var deflection = 0.0;
       for (
         var frame = 0;
@@ -194,63 +212,141 @@ void main() {
           accelerator: buggy.groundedWheelCount > 0 ? 1 : 0,
           brake: 0,
         );
-        world.stepDt(1 / 60);
-        deflection = math.max(deflection, plank.position.y - unloadedHeight);
+        stepBridges();
+        for (var i = 0; i < planks.length; i++) {
+          final plank = planks[i];
+          if ((plank.position.x - buggy.position.x).abs() > 1.5) continue;
+          final movement = plank.position.y - emptyPlanks[i].position.y;
+          if (movement > deflection) {
+            deflection = movement;
+            mostDeflected = i;
+          }
+        }
       }
-      expect(deflection, greaterThan(0.01));
       expect(
         buggy.position.x,
         greaterThanOrEqualTo(startX + 32),
         reason:
             'at ${buggy.position}, angle ${buggy.angle}, speed ${buggy.linearVelocity}, contact ${buggy.groundedWheelCount}',
       );
+      expect(
+        deflection,
+        inExclusiveRange(math.max(0.06, maxHeight - minHeight), 0.8),
+      );
       buggy.removeFrom(world);
+      for (var frame = 0; frame < 180; frame++) {
+        stepBridges();
+      }
+      expect(
+        planks[mostDeflected].position.y,
+        closeTo(emptyPlanks[mostDeflected].position.y, deflection / 2),
+      );
       track.destroySectionBody(world, ground);
+      track.destroySectionBody(emptyWorld, emptyGround);
       expect(world.bodies, isEmpty);
       expect(world.joints, isEmpty);
     });
   }
 
-  test('the tall hill allows a full flip and a wheel-first landing', () {
-    const track = DirtHills();
-    final world = World(Vector2(0, 8.5));
-    track.createSectionBody(world, 2);
-    track.createSectionBody(world, 3);
-    final startX = 2 * DirtHills.sectionLength;
-    final buggy = LightweightBuggy.spawn(world, Vector2(startX + 1.2, -0.8));
-    double? takeoffAngle;
-    var fullTurn = false;
-    var landed = false;
-    for (var frame = 0; frame < 400; frame++) {
-      if (buggy.position.x > startX + 21 &&
-          buggy.groundedWheelCount == 0 &&
-          !buggy.chassisTouchesTrack) {
-        takeoffAngle ??= buggy.angle;
+  test('a heavier load and the middle of the span increase bridge sag', () {
+    double averageDeckHeight(double localX, double density) {
+      const track = DirtHills();
+      const piece = 7;
+      const dt = 1 / 60;
+      final world = World(Vector2(0, 8.5));
+      final ground = track.createSectionBody(world, piece);
+      final x = piece * DirtHills.sectionLength + localX;
+      var sum = 0.0;
+      for (var frame = 0; frame < 480; frame++) {
+        if (frame == 120 && density > 0) {
+          final load =
+              world.createBody(
+                BodyDef(
+                  type: BodyType.dynamic,
+                  position: Vector2(
+                    x,
+                    track.pickupSurfaceYAt(x, ground) - 0.36,
+                  ),
+                ),
+              )..createFixture(
+                FixtureDef(
+                  PolygonShape()..setAsBoxXY(0.45, 0.3),
+                  density: density,
+                ),
+              );
+          world.createJoint(
+            PrismaticJoint(
+              PrismaticJointDef<Body, Body>()
+                ..initialize(ground, load, load.position, Vector2(0, 1)),
+            ),
+          );
+        }
+        track.updateSectionPhysics(ground, frame * dt, dt);
+        world.stepDt(dt);
+        if (frame >= 240) sum += track.pickupSurfaceYAt(x, ground);
       }
-      final airborne = takeoffAngle != null;
-      final fullTurnAngle = (takeoffAngle ?? 0) - 2 * math.pi;
-      if (airborne && buggy.angle <= fullTurnAngle) fullTurn = true;
-      if (airborne &&
-          (buggy.groundedWheelCount > 0 || buggy.chassisTouchesTrack)) {
-        landed = buggy.groundedWheelCount > 0 && !buggy.chassisTouchesTrack;
-        break;
-      }
-      // Counter-pedal close to a full rotation to steady the nose.
-      final counter =
-          airborne &&
-          buggy.angle < fullTurnAngle - 0.03 &&
-          buggy.chassis.angularVelocity < -0.6;
-      final rotate =
-          !airborne || (!fullTurn && buggy.angle >= fullTurnAngle - 0.03);
-      buggy.setDriveInput(accelerator: rotate ? 1 : 0, brake: counter ? 1 : 0);
-      world.stepDt(1 / 60);
+      return sum / 240;
     }
-    expect(takeoffAngle, isNotNull);
-    expect(
-      fullTurn,
-      isTrue,
-      reason: 'angle ${buggy.angle} at ${buggy.position}',
-    );
-    expect(landed, isTrue, reason: 'angle ${buggy.angle} at ${buggy.position}');
+
+    final emptyMiddle = averageDeckHeight(18, 0);
+    final lightMiddle = averageDeckHeight(18, 3) - emptyMiddle;
+    final heavyMiddle = averageDeckHeight(18, 7) - emptyMiddle;
+    final heavyNearBank = averageDeckHeight(10, 7) - averageDeckHeight(10, 0);
+    expect(heavyMiddle, greaterThan(lightMiddle + 0.015));
+    expect(heavyMiddle, greaterThan(heavyNearBank + 0.015));
   });
+
+  test(
+    'slower air pitch lets the buggy land wheels first after the tall hill',
+    () {
+      const track = DirtHills();
+      final world = World(Vector2(0, 8.5));
+      track.createSectionBody(world, 2);
+      track.createSectionBody(world, 3);
+      final startX = 2 * DirtHills.sectionLength;
+      final buggy = LightweightBuggy.spawn(world, Vector2(startX + 1.2, -0.8));
+      double? takeoffAngle;
+      var rotation = 0.0;
+      var landed = false;
+      for (var frame = 0; frame < 400; frame++) {
+        if (buggy.position.x > startX + 21 &&
+            buggy.groundedWheelCount == 0 &&
+            !buggy.chassisTouchesTrack) {
+          takeoffAngle ??= buggy.angle;
+        }
+        final airborne = takeoffAngle != null;
+        const landingAngle = -5.7;
+        if (takeoffAngle != null) {
+          rotation = math.max(rotation, takeoffAngle - buggy.angle);
+        }
+        if (airborne &&
+            (buggy.groundedWheelCount > 0 || buggy.chassisTouchesTrack)) {
+          landed = buggy.groundedWheelCount > 0 && !buggy.chassisTouchesTrack;
+          break;
+        }
+        // Counter-pedal as the wheels come back under the buggy.
+        final counter =
+            airborne &&
+            buggy.angle < landingAngle &&
+            buggy.chassis.angularVelocity < -0.6;
+        final rotate = !airborne || buggy.angle >= landingAngle;
+        buggy.setDriveInput(
+          accelerator: rotate ? 1 : 0,
+          brake: counter ? 1 : 0,
+        );
+        world.stepDt(1 / 60);
+      }
+      expect(takeoffAngle, isNotNull);
+      expect(
+        rotation,
+        inExclusiveRange(math.pi, 2 * math.pi),
+        reason: 'angle ${buggy.angle} at ${buggy.position}',
+      );
+      expect(
+        landed,
+        isTrue,
+        reason: 'angle ${buggy.angle} at ${buggy.position}',
+      );
+    },
+  );
 }

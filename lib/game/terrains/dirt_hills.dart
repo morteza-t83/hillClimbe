@@ -18,6 +18,7 @@ class DirtHills extends Terrain {
   );
   static const sectionLength = 36.0;
   static const sectionCount = 8;
+  static const _plankHalfThickness = 0.15;
 
   // Heights use screen coordinates. The first and last spans are flat so
   // every profile can meet every other profile with a shared tangent.
@@ -151,6 +152,21 @@ class DirtHills extends Terrain {
   }
 
   @override
+  double pickupPlacementYAt(double x) {
+    final atX = section(sectionIndexAt(x));
+    final localX = math.max(0.0, x - atX.startX);
+    if (atX._shape.gap case (final left, final right)
+        when localX > left.dx && localX < right.dx) {
+      final t = (localX - left.dx) / (right.dx - left.dx);
+      return left.dy + _bridgeSag(atX._shape.long, t) - _plankHalfThickness;
+    }
+    return atX._shape.heightAt(localX);
+  }
+
+  static double _bridgeSag(bool long, double t) =>
+      (long ? 1.2 : 0.43) * math.sin(math.pi * t);
+
+  @override
   double pickupSurfaceYAt(double x, Body? ground) {
     if (ground == null) return surfaceYAt(x);
     final planks = _bridgeBodies[ground];
@@ -164,8 +180,8 @@ class DirtHills extends Terrain {
     for (final plank in planks) {
       final shape = plank.fixtures.single.shape as PolygonShape;
       final halfWidth = shape.vertices.first.x.abs();
-      final a = plank.worldPoint(Vector2(-halfWidth, -0.15));
-      final b = plank.worldPoint(Vector2(halfWidth, -0.15));
+      final a = plank.worldPoint(Vector2(-halfWidth, -_plankHalfThickness));
+      final b = plank.worldPoint(Vector2(halfWidth, -_plankHalfThickness));
       final span = b.x - a.x;
       if (span.abs() < 1e-6 ||
           x < math.min(a.x, b.x) ||
@@ -191,6 +207,40 @@ class DirtHills extends Terrain {
       );
     }
     return ground;
+  }
+
+  @override
+  void updateSectionPhysics(Body ground, double runTime, double dt) {
+    final planks = _bridgeBodies[ground];
+    if (planks == null) return;
+    for (var i = 0; i < planks.length; i++) {
+      final plank = planks[i];
+      final span = math.sin(math.pi * (i + 0.5) / planks.length);
+      final sway = 4.3 * span * math.sin(4.8 * runTime - 0.5 * i);
+      var loadImpulse = 0.0;
+      for (final contact in plank.contacts) {
+        final other = contact.fixtureA.body == plank
+            ? contact.fixtureB
+            : contact.fixtureA;
+        if (other.body.bodyType != BodyType.dynamic ||
+            other.body.userData is TerrainDefinition ||
+            other.isSensor ||
+            !contact.isTouching()) {
+          continue;
+        }
+        final manifold = contact.manifold;
+        for (var point = 0; point < manifold.pointCount; point++) {
+          loadImpulse += manifold.points[point].normalImpulse;
+        }
+      }
+      // A given load flexes the deck more in the middle. Limit the added
+      // force so a hard landing does not produce a second large impulse.
+      final flex = (loadImpulse / dt * (0.15 + 1.6 * span * span)).clamp(
+        0.0,
+        plank.mass * 18,
+      );
+      plank.applyForce(Vector2(0, plank.mass * sway + flex));
+    }
   }
 
   @override
@@ -235,7 +285,7 @@ class DirtHills extends Terrain {
       final t = i / count;
       return Vector2(
         origin + left.dx + (right.dx - left.dx) * t,
-        left.dy + (long ? 1.2 : 0.43) * math.sin(math.pi * t),
+        left.dy + _bridgeSag(long, t),
       );
     }
 
@@ -245,8 +295,8 @@ class DirtHills extends Terrain {
           RevoluteJointDef<Body, Body>()
             ..initialize(a, b, position)
             ..enableLimit = true
-            ..lowerAngle = -0.2
-            ..upperAngle = 0.2,
+            ..lowerAngle = -0.27
+            ..upperAngle = 0.27,
         ),
       );
     }
@@ -267,8 +317,9 @@ class DirtHills extends Terrain {
             ),
           )..createFixture(
             FixtureDef(
-              PolygonShape()..setAsBoxXY(delta.length / 2 + 0.04, 0.15),
-              density: long ? 5 : 6,
+              PolygonShape()
+                ..setAsBoxXY(delta.length / 2 + 0.04, _plankHalfThickness),
+              density: long ? 4.3 : 5,
               friction: 0.9,
               filter: Filter()..groupIndex = -1,
             ),
@@ -283,7 +334,12 @@ class DirtHills extends Terrain {
 
   static void _drawPlank(Canvas canvas, double halfWidth) {
     canvas.drawRect(
-      Rect.fromLTRB(-halfWidth, -0.15, halfWidth, 0.15),
+      Rect.fromLTRB(
+        -halfWidth,
+        -_plankHalfThickness,
+        halfWidth,
+        _plankHalfThickness,
+      ),
       Paint()..color = const Color(0xff794c2b),
     );
     canvas.drawLine(

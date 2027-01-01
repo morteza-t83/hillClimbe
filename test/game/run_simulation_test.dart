@@ -80,7 +80,7 @@ RunConfig _flatConfig({
 
 void main() {
   group('RunSimulation', () {
-    test('coins follow the loaded bridge deck', () {
+    test('coins remain at their initial height as the bridge moves', () {
       final seed = Iterable<int>.generate(100)
           .firstWhere((seed) => DirtHills(seed: seed).pieceIndexAt(1) == 7);
       final track = DirtHills(seed: seed);
@@ -105,16 +105,21 @@ void main() {
           .toList();
       expect(pickups, isNotEmpty);
       final before = [for (final item in pickups) item.position.y];
+      final initialDeckHeights = [
+        for (final item in pickups)
+          track.pickupSurfaceYAt(item.position.x, ground),
+      ];
       _stepDuration(simulation, 0.5);
       var largestMove = 0.0;
       for (var i = 0; i < pickups.length; i++) {
         final item = pickups[i];
-        final offset = item.type == PickupType.fuel ? 1.25 : 1.1;
+        final offset = item.type == PickupType.fuel ? 0.82 : 0.72;
         final deck = track.pickupSurfaceYAt(item.position.x, ground);
-        expect(item.position.y, closeTo(deck - offset, 0.001));
+        expect(before[i], closeTo(initialDeckHeights[i] - offset, 0.04));
+        expect(item.position.y, before[i]);
         largestMove = math.max(
           largestMove,
-          (item.position.y - before[i]).abs(),
+          (deck - initialDeckHeights[i]).abs(),
         );
       }
       expect(largestMove, greaterThan(0.005));

@@ -14,8 +14,12 @@ abstract class Terrain {
   /// unloaded sections. Coordinates before the start use the starting height.
   double surfaceYAt(double x);
 
+  double pickupPlacementYAt(double x) => surfaceYAt(x);
+
   /// Current surface for pickups, including any moving collision bodies.
   double pickupSurfaceYAt(double x, Body? ground) => surfaceYAt(x);
+
+  void updateSectionPhysics(Body ground, double runTime, double dt) {}
 
   /// Build collision geometry for a non-negative section index in [world].
   /// Tag the body with its TerrainDefinition for vehicle contact queries.

@@ -26,8 +26,8 @@ class LightweightBuggy implements Vehicle {
   static const _chassisMassFraction = 0.8;
   static const _groundAngularDamping = 1.5;
   static const _airAngularDamping = 0.9;
-  static const _airPitchSpeed = 7.6;
-  static const _airPitchResponse = 11.5;
+  static const _airPitchSpeed = 3.2;
+  static const _airPitchResponse = 7.5;
   static const _reverseTopSpeed = 4.0;
   static const _reverseEngagementSpeed = 0.25;
   static const _cageCorners = [
@@ -248,6 +248,28 @@ class LightweightBuggy implements Vehicle {
       ], true);
     canvas.drawPath(spoiler, shell);
     canvas.drawPath(spoiler, tubePaint);
+    const steeringWheel = Offset(0.19, -0.31);
+    canvas.drawLine(const Offset(0.28, -0.15), steeringWheel, tubePaint);
+    canvas.save();
+    canvas.translate(steeringWheel.dx, steeringWheel.dy);
+    canvas.rotate(0.4);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: 0.10, height: 0.19),
+      tubePaint,
+    );
+    canvas.restore();
+    const hand = Offset(0.15, -0.36);
+    canvas.drawPath(
+      Path()
+        ..moveTo(-0.20, -0.33)
+        ..quadraticBezierTo(-0.06, -0.26, hand.dx, hand.dy),
+      Paint()
+        ..color = const Color(0xff0c727c)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 0.075,
+    );
+    canvas.drawCircle(hand, 0.045, Paint()..color = const Color(0xfff5bc84));
     final bodywork = Path()
       ..moveTo(-_halfLength, 0.11)
       ..lineTo(-_halfLength, -0.14)
