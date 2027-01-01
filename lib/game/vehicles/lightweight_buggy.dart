@@ -25,8 +25,9 @@ class LightweightBuggy implements Vehicle {
   static const _halfWheelbase = 0.85;
   static const _chassisMassFraction = 0.8;
   static const _groundAngularDamping = 1.5;
-  static const _airAngularDamping = 0.8;
-  static const _airPitchTorque = 5.0;
+  static const _airAngularDamping = 0.9;
+  static const _airPitchSpeed = 3.2;
+  static const _airPitchResponse = 7.5;
   static const _reverseTopSpeed = 4.0;
   static const _reverseEngagementSpeed = 0.25;
   static const _cageCorners = [
@@ -39,6 +40,8 @@ class LightweightBuggy implements Vehicle {
   final Body chassis;
   final List<Body> wheels;
   final List<WheelJoint> _suspension;
+  bool _hasTouchedGround = false;
+  bool _airControlActive = false;
 
   static LightweightBuggy spawn(World world, Vector2 position) {
     final chassis =
@@ -135,13 +138,25 @@ class LightweightBuggy implements Vehicle {
 
     if (airborne) {
       final pitch = braking - throttle;
-      if (pitch != 0) {
-        chassis.applyTorque(pitch * _airPitchTorque);
+      // Ignore the short spawn drop and minor bumps while travelling forward.
+      final hasFlight = _hasTouchedGround
+          ? chassis.linearVelocity.y < -1.8 || _airControlActive
+          : chassis.linearVelocity.y > 3.5;
+      _airControlActive = hasFlight;
+      if (pitch != 0 && hasFlight) {
+        final targetSpeed = pitch * _airPitchSpeed;
+        chassis.applyTorque(
+          chassis.inertia *
+              (targetSpeed - chassis.angularVelocity) *
+              _airPitchResponse,
+        );
       }
       _setWheelMotors(speed: 0, torque: 0);
       return;
     }
 
+    _hasTouchedGround = true;
+    _airControlActive = false;
     final driveTorque =
         definition.mass * definition.acceleration * definition.wheelRadius / 2;
     final torque = driveTorque * (braking > 0 ? braking * 1.8 : throttle);
@@ -181,32 +196,110 @@ class LightweightBuggy implements Vehicle {
 
   @override
   void render(Canvas canvas, {Color paintColor = const Color(0xffffa539)}) {
-    final tirePaint = Paint()..color = const Color(0xff24272c);
-    final rimPaint = Paint()..color = const Color(0xffaeb9c0);
+    final tirePaint = Paint()..color = const Color(0xff1b2a33);
+    final rimPaint = Paint()..color = const Color(0xffd9dfdc);
     final tubePaint = Paint()
-      ..color = const Color(0xff303940)
+      ..color = const Color(0xff1b2a33)
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 0.1;
+      ..strokeWidth = 0.065;
+    final lamp = Paint()..color = const Color(0xffffc62e);
+    final shell = Paint()..color = paintColor;
     final radius = definition.wheelRadius;
 
     canvas.save();
     canvas.translate(chassis.position.x, chassis.position.y);
     canvas.rotate(chassis.angle);
-    final cage = Path()..addPolygon(_cageCorners, true);
+    canvas.drawRRect(
+      RRect.fromLTRBR(-0.32, -0.5, -0.02, -0.12, const Radius.circular(0.11)),
+      Paint()..color = const Color(0xff0c727c),
+    );
+    const helmet = Offset(-0.16, -0.49);
+    canvas.drawCircle(helmet, 0.153, lamp);
+    canvas.drawCircle(helmet, 0.153, tubePaint);
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        -0.15,
+        -0.54,
+        -0.015,
+        -0.44,
+        const Radius.circular(0.025),
+      ),
+      tirePaint,
+    );
+    final cage = Path()..addPolygon(_cageCorners, false);
     canvas.drawPath(cage, tubePaint);
+    canvas.drawLine(_cageCorners[1], const Offset(-0.32, -0.21), tubePaint);
+    canvas.drawLine(
+      const Offset(-0.38, -0.83),
+      const Offset(0.06, -0.83),
+      tubePaint,
+    );
+    for (final x in [-0.29, -0.03]) {
+      canvas.drawCircle(Offset(x, -0.83), 0.047, lamp);
+    }
+    final spoiler = Path()
+      ..addPolygon(const [
+        Offset(-1.01, -0.22),
+        Offset(-1.13, -0.5),
+        Offset(-0.81, -0.43),
+        Offset(-0.7, -0.21),
+      ], true);
+    canvas.drawPath(spoiler, shell);
+    canvas.drawPath(spoiler, tubePaint);
+    const steeringWheel = Offset(0.19, -0.31);
+    canvas.drawLine(const Offset(0.28, -0.15), steeringWheel, tubePaint);
+    canvas.save();
+    canvas.translate(steeringWheel.dx, steeringWheel.dy);
+    canvas.rotate(0.4);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset.zero, width: 0.10, height: 0.19),
+      tubePaint,
+    );
+    canvas.restore();
+    const hand = Offset(0.15, -0.36);
+    canvas.drawPath(
+      Path()
+        ..moveTo(-0.20, -0.33)
+        ..quadraticBezierTo(-0.06, -0.26, hand.dx, hand.dy),
+      Paint()
+        ..color = const Color(0xff0c727c)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 0.075,
+    );
+    canvas.drawCircle(hand, 0.045, Paint()..color = const Color(0xfff5bc84));
     final bodywork = Path()
       ..moveTo(-_halfLength, 0.11)
-      ..lineTo(-_halfLength, -0.19)
-      ..lineTo(-0.65, -0.24)
-      ..lineTo(0.61, -0.17)
-      ..lineTo(_halfLength, -0.09)
-      ..lineTo(0.95, 0.19)
-      ..lineTo(-0.8, 0.23)
+      ..lineTo(-_halfLength, -0.14)
+      ..quadraticBezierTo(-1.08, -0.24, -0.97, -0.24)
+      ..lineTo(-0.61, -0.26)
+      ..lineTo(-0.43, -0.16)
+      ..lineTo(0.23, -0.16)
+      ..lineTo(0.49, -0.27)
+      ..quadraticBezierTo(0.9, -0.24, 1.03, -0.11)
+      ..quadraticBezierTo(1.13, -0.03, 1.05, 0.13)
+      ..lineTo(0.96, 0.23)
+      ..lineTo(-0.79, 0.23)
       ..close();
-    canvas.drawPath(bodywork, Paint()..color = paintColor);
+    canvas.drawPath(bodywork, shell);
     canvas.drawPath(bodywork, tubePaint);
+    canvas.drawLine(
+      const Offset(-0.34, -0.015),
+      const Offset(0.32, -0.015),
+      Paint()
+        ..color = const Color(0xfffff4da)
+        ..strokeWidth = 0.073
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      const Offset(-0.4, 0.22),
+      const Offset(0.42, 0.22),
+      tubePaint,
+    );
+    canvas.drawCircle(const Offset(1, -0.095), 0.07, lamp);
+    canvas.drawCircle(const Offset(1, -0.095), 0.07, tubePaint);
     canvas.restore();
 
     for (final wheel in wheels) {
@@ -214,6 +307,19 @@ class LightweightBuggy implements Vehicle {
       canvas.translate(wheel.position.x, wheel.position.y);
       canvas.rotate(wheel.angle);
       canvas.drawCircle(Offset.zero, radius, tirePaint);
+      final tread = Paint()
+        ..color = const Color(0xff3d4e58)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.043;
+      for (var i = 0; i < 18; i++) {
+        canvas.drawArc(
+          Rect.fromCircle(center: Offset.zero, radius: radius * 0.87),
+          i * math.pi / 9,
+          0.17,
+          false,
+          tread,
+        );
+      }
       canvas.drawCircle(Offset.zero, radius * 0.56, rimPaint);
       canvas.drawLine(
         Offset(-radius * 0.42, 0),

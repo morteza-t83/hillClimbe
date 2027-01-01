@@ -4,7 +4,7 @@ import '../model/run_result.dart';
 
 enum RunStatus { running, paused, finished }
 
-enum RunEndReason { rollover, outOfFuel }
+enum RunEndReason { rollover, outOfFuel, fellOffTrack }
 
 enum PickupType { coin, fuel }
 

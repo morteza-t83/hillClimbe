@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flame_forge2d/flame_forge2d.dart';
 
 import '../model/run_result.dart';
@@ -17,6 +19,7 @@ class RunConfig {
     required this.terrainId,
     required this.vehicleFactory,
     required this.terrain,
+    this.terrainFactory,
     this.gravityY = 8.5,
     this.initialCoinBalance = 0,
     this.maxFuel = 100.0,
@@ -32,6 +35,7 @@ class RunConfig {
 
   factory RunConfig.starter({
     int initialCoinBalance = 0,
+    int? terrainSeed,
     void Function(int value)? onCoinCollected,
     void Function(double amount)? onFuelCollected,
     void Function(RunResult result, RunEndReason reason)? onRunFinished,
@@ -40,6 +44,8 @@ class RunConfig {
     terrainId: DirtHills.definition.id,
     vehicleFactory: LightweightBuggy.spawn,
     terrain: const DirtHills(),
+    terrainFactory: () =>
+        DirtHills(seed: terrainSeed ?? _terrainRandom.nextInt(1 << 31)),
     initialCoinBalance: initialCoinBalance,
     onCoinCollected: onCoinCollected,
     onFuelCollected: onFuelCollected,
@@ -49,7 +55,10 @@ class RunConfig {
   final VehicleId vehicleId;
   final TerrainId terrainId;
   final VehicleFactory vehicleFactory;
+  static final _terrainRandom = math.Random();
+
   final Terrain terrain;
+  final Terrain Function()? terrainFactory;
   final double gravityY;
   final int initialCoinBalance;
   final double maxFuel;

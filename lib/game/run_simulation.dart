@@ -1,10 +1,12 @@
 import 'dart:math' as math;
+import 'dart:ui' show Canvas;
 
 import 'package:flame_forge2d/flame_forge2d.dart';
 
 import '../model/run_result.dart';
 import 'run_config.dart';
 import 'run_state.dart';
+import 'terrains/terrain.dart';
 import 'vehicles/vehicle.dart';
 
 class RunSimulation {
@@ -25,6 +27,14 @@ class RunSimulation {
   late World _world;
   late Vehicle _vehicle;
   final Map<int, Body> _loadedSections = {};
+  late Terrain _terrain;
+
+  void renderTrack(Canvas canvas) {
+    for (final index in loadedSectionIndices) {
+      _terrain.renderLoadedSection(canvas, index, _loadedSections[index]!);
+    }
+  }
+
   final Map<int, PickupItem> _pickupsBySlot = {};
   final Set<String> _collectedPickupIds = {};
 
@@ -34,6 +44,7 @@ class RunSimulation {
   RunResult? _result;
 
   double _accumulator = 0.0;
+  double _runTime = 0.0;
   double _startX = 0.0;
   double _maxX = 0.0;
   double _fuel = 0.0;
@@ -128,6 +139,7 @@ class RunSimulation {
   }
 
   void _initializeRun() {
+    _terrain = config.terrainFactory?.call() ?? config.terrain;
     _world = World(Vector2(0.0, config.gravityY));
     _loadedSections.clear();
     _pickupsBySlot.clear();
@@ -138,11 +150,12 @@ class RunSimulation {
     _endReason = null;
     _result = null;
     _accumulator = 0.0;
+    _runTime = 0.0;
     _fuel = config.maxFuel;
     _rolloverTimer = 0.0;
     _coinsEarned = 0;
 
-    final spawnPosition = config.terrain.spawnPosition;
+    final spawnPosition = _terrain.spawnPosition;
     _startX = spawnPosition.x;
     _maxX = spawnPosition.x;
 
@@ -156,7 +169,7 @@ class RunSimulation {
   void _cleanupWorldBodies() {
     _vehicle.removeFrom(_world);
     for (final body in _loadedSections.values) {
-      _world.destroyBody(body);
+      _terrain.destroySectionBody(_world, body);
     }
     _loadedSections.clear();
     _pickupsBySlot.clear();
@@ -168,13 +181,24 @@ class RunSimulation {
       brake: _input.brake ? 1.0 : 0.0,
     );
 
+    for (final ground in _loadedSections.values) {
+      _terrain.updateSectionPhysics(ground, _runTime, dt);
+    }
     _world.stepDt(dt);
+    _runTime += dt;
 
     _currentPosition = _vehicle.position;
 
+    _syncTerrainSections(_currentPosition.x);
+    _syncPickups(_currentPosition.x);
     _collectOverlappingPickups();
     _updateProgressAndFuel(dt);
     if (_status != RunStatus.running) {
+      return;
+    }
+
+    if (_currentPosition.y > _terrain.surfaceYAt(_currentPosition.x) + 6) {
+      _finishRun(RunEndReason.fellOffTrack);
       return;
     }
 
@@ -182,9 +206,6 @@ class RunSimulation {
     if (_status != RunStatus.running) {
       return;
     }
-
-    _syncTerrainSections(_currentPosition.x);
-    _syncPickups(_currentPosition.x);
   }
 
   void _collectOverlappingPickups() {
@@ -262,13 +283,13 @@ class RunSimulation {
   }
 
   void _syncTerrainSections(double vehicleX) {
-    final currentIndex = config.terrain.sectionIndexAt(vehicleX);
+    final currentIndex = _terrain.sectionIndexAt(vehicleX);
     final minIndex = math.max(0, currentIndex - _sectionsBehind);
     final maxIndex = currentIndex + _sectionsAhead;
 
     for (var idx = minIndex; idx <= maxIndex; idx++) {
       if (!_loadedSections.containsKey(idx)) {
-        _loadedSections[idx] = config.terrain.createSectionBody(_world, idx);
+        _loadedSections[idx] = _terrain.createSectionBody(_world, idx);
       }
     }
 
@@ -279,7 +300,7 @@ class RunSimulation {
     for (final idx in toUnload) {
       final body = _loadedSections.remove(idx);
       if (body != null) {
-        _world.destroyBody(body);
+        _terrain.destroySectionBody(_world, body);
       }
     }
   }
@@ -294,14 +315,12 @@ class RunSimulation {
     final maxSlot = ((maxX - _startX) / _pickupSlotSpacing).ceil();
 
     for (var slot = minSlot; slot <= maxSlot; slot++) {
-      if (_pickupsBySlot.containsKey(slot)) {
-        continue;
-      }
+      if (_pickupsBySlot.containsKey(slot)) continue;
       final x = _startX + slot * _pickupSlotSpacing;
       final isFuel = slot % _fuelEveryNSlots == 0;
-      final id = '${isFuel ? 'fuel' : 'coin'}_$slot';
       final clearance = isFuel ? 0.82 : 0.72;
-      final y = config.terrain.surfaceYAt(x) - clearance;
+      final y = _terrain.pickupPlacementYAt(x) - clearance;
+      final id = '${isFuel ? 'fuel' : 'coin'}_$slot';
       _pickupsBySlot[slot] = PickupItem(
         id: id,
         type: isFuel ? PickupType.fuel : PickupType.coin,

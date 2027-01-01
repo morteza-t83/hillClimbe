@@ -51,8 +51,8 @@ class DrivingScene extends FlameGame {
   static final Paint _sunGlowPaint = Paint()..color = const Color(0x4DFFE08A);
   static final Paint _sunPaint = Paint()..color = const Color(0xFFFFE08A);
   static final Paint _cloudPaint = Paint()..color = const Color(0xE6FFFFFF);
-  static final Paint _farHillPaint = Paint()..color = const Color(0x66A56A3E);
-  static final Paint _midHillPaint = Paint()..color = const Color(0x888A5531);
+  static final Paint _farHillPaint = Paint()..color = const Color(0xff9fcfb4);
+  static final Paint _midHillPaint = Paint()..color = const Color(0xff74b072);
 
   static final Paint _coinOuterPaint = Paint()..color = const Color(0xFFA86400);
   static final Paint _coinBodyPaint = Paint()..color = const Color(0xFFFFC62E);
@@ -146,9 +146,7 @@ class DrivingScene extends FlameGame {
     );
     canvas.scale(pixelsPerMeter);
 
-    for (final index in simulation.loadedSectionIndices) {
-      simulation.config.terrain.renderSection(canvas, index);
-    }
+    simulation.renderTrack(canvas);
 
     _renderPickups(canvas);
     simulation.vehicle.render(canvas);

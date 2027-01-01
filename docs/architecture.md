@@ -23,7 +23,7 @@ The app connects gameplay events to profile updates. A coin pickup changes the b
 
 Body and wheel positions, control inputs, pause state, fuel, distance, and end conditions belong to the current run. Restarting creates fresh run state and preserves the player profile.
 
-Each terrain consists of handcrafted track sections in a fixed order. The scene loads sections near the vehicle and releases sections that move out of range, keeping the simulation workload from growing with total run length. Section shapes and surface effects vary by terrain.
+Dirt Hills uses eight handcrafted track sections and a seed chosen at the start of each run. Each group contains all eight sections, with the two bridges separated by solid ground. The seed keeps the order stable within the run, including when a section is unloaded and revisited. The scene loads sections near the vehicle and releases sections that move out of range, including each bridge’s dynamic planks and joints.
 
 Simulation tests check consistency across typical frame rates. The physics time step and loop implementation will be chosen during implementation and evaluated using those tests.
 

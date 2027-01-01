@@ -10,10 +10,10 @@ The bonus scope includes English support and either a record ghost or a run repl
 
 ## Driving Runs
 
-- Each terrain has an endless track with the same shape on every attempt. The goal of a run is to improve the distance record.
+- Each terrain has an endless track. Dirt Hills shuffles its eight sections on each attempt, including two moving plank bridges. The goal of a run is to improve the distance record.
 - Acceleration, braking, collisions, and balance affect movement. Driving behavior must remain consistent across typical frame rates.
 - Holding the brake on the ground engages reverse once the vehicle slows. In the air, the accelerator pitches the nose up and the brake pitches it down.
-- The player can pick up fuel along the way. A sustained rollover or running out of fuel ends the run. A brief rotation in midair alone does not count as a sustained rollover.
+- The player can pick up fuel along the way. A sustained rollover, running out of fuel, or falling off the track ends the run. A brief rotation in midair alone does not count as a sustained rollover.
 - The player can pause, resume, or restart from the game interface. Restarting begins a fresh run and preserves the player's coin balance.
 - The on-screen counter shows the spendable coin balance. Each coin is added to the balance as soon as the player collects it. If the player starts with 40 coins and picks up 5, the counter shows 45 and the next run starts with those 45 coins.
 - The app records the best distance separately for each vehicle–terrain combination. The buggy's record on ice is separate from the rally car's record on ice.
@@ -68,5 +68,5 @@ The player starts with the lightweight buggy and dirt hills. The other two vehic
 - Prices for unlocking vehicles and terrains, prices for upgrades, nitro, and paint, the starting coin balance, coin and fuel pickup amounts, and pickup spacing.
 - Exact vehicle stats, upgrade effects and the final number of purchasable levels subject to the minimum of three, the strength of terrain effects, and the threshold for a sustained rollover.
 - Nitro duration and strength, and how reactivation works while nitro is active. Manual activation through a button is agreed.
-- The exact number, length, and arrangement of track sections. The shape of each terrain's track stays the same across attempts.
+- The exact number, length, and arrangement of track sections for the other terrains.
 - The choice between a record ghost and a replay, visual design, exact control placement, and asset selection and license documentation.

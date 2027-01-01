@@ -103,6 +103,8 @@ class _AppRunResultOverlay extends StatelessWidget {
     (RunEndReason.rollover, false) => 'Rolled over!',
     (RunEndReason.outOfFuel, true) => 'باک خالی شد!',
     (RunEndReason.outOfFuel, false) => 'Out of fuel!',
+    (RunEndReason.fellOffTrack, true) => 'ماشین از مسیر افتاد!',
+    (RunEndReason.fellOffTrack, false) => 'Fell off the track!',
     (null, true) => 'دور تموم شد!',
     (null, false) => 'Run finished!',
   };
@@ -112,6 +114,9 @@ class _AppRunResultOverlay extends StatelessWidget {
       'دفعه بعد تو هوا بیشتر حواست به تعادل باشه!',
     (RunEndReason.rollover, false) =>
       'Keep an eye on your pitch in midair next time!',
+    (RunEndReason.fellOffTrack, true) => 'برای عبور از پل سرعتت رو کنترل کن.',
+    (RunEndReason.fellOffTrack, false) =>
+      'Control your speed when crossing bridges.',
     (RunEndReason.outOfFuel, true) =>
       'کم مونده بود به گالن بعدی برسی، دوباره امتحان کن!',
     (RunEndReason.outOfFuel, false) =>
