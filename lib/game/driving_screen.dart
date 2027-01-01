@@ -16,10 +16,85 @@ const Color _coinGoldColor = Color(0xFFFFC62E);
 const Color _gasAccentColor = Color(0xFF39C16C);
 const Color _brakeAccentColor = Color(0xFFE8523A);
 
+class DrivingController {
+  VoidCallback? _onRestart;
+
+  void restart() => _onRestart?.call();
+
+  void _attach(VoidCallback onRestart) => _onRestart = onRestart;
+
+  void _detach() => _onRestart = null;
+}
+
+class _DrivingStrings {
+  const _DrivingStrings({
+    required this.distance,
+    required this.gas,
+    required this.brake,
+    required this.pause,
+    required this.resume,
+    required this.restartTooltip,
+    required this.pauseTitle,
+    required this.pauseSubtitle,
+    required this.resumeAction,
+    required this.restartAction,
+  });
+
+  factory _DrivingStrings.of(BuildContext context) {
+    final languageCode =
+        Localizations.maybeLocaleOf(context)?.languageCode ?? 'fa';
+    if (languageCode == 'en') {
+      return _english;
+    }
+    return _persian;
+  }
+
+  static const _persian = _DrivingStrings(
+    distance: _persianDistance,
+    gas: 'گاز',
+    brake: 'ترمز',
+    pause: 'توقف',
+    resume: 'ادامه',
+    restartTooltip: 'از اول!',
+    pauseTitle: 'یه نفس بگیر!',
+    pauseSubtitle: 'سکه‌هات امنِ امنه، هر وقت آماده‌ای برگرد تو پیست.',
+    resumeAction: 'بریم ادامه!',
+    restartAction: 'از اول!',
+  );
+
+  static const _english = _DrivingStrings(
+    distance: _englishDistance,
+    gas: 'Gas',
+    brake: 'Brake',
+    pause: 'Pause',
+    resume: 'Resume',
+    restartTooltip: 'Restart',
+    pauseTitle: 'Take a breather!',
+    pauseSubtitle: 'Your coins are safe. Jump back in whenever you are ready.',
+    resumeAction: 'Resume',
+    restartAction: 'Restart',
+  );
+
+  static String _persianDistance(int meters) => '$meters متر';
+  static String _englishDistance(int meters) => '$meters m';
+
+  final String Function(int meters) distance;
+  final String gas;
+  final String brake;
+  final String pause;
+  final String resume;
+  final String restartTooltip;
+  final String pauseTitle;
+  final String pauseSubtitle;
+  final String resumeAction;
+  final String restartAction;
+}
+
 class DrivingScreen extends StatefulWidget {
-  const DrivingScreen({super.key, this.config});
+  const DrivingScreen({super.key, this.config, this.controller});
 
   final RunConfig? config;
+  final DrivingController? controller;
 
   @override
   State<DrivingScreen> createState() => _DrivingScreenState();
@@ -36,6 +111,7 @@ class _DrivingScreenState extends State<DrivingScreen> {
   void initState() {
     super.initState();
     _scene = DrivingScene(config: widget.config ?? RunConfig.starter());
+    widget.controller?._attach(_restart);
     SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -43,7 +119,17 @@ class _DrivingScreenState extends State<DrivingScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant DrivingScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?._detach();
+      widget.controller?._attach(_restart);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.controller?._detach();
     _focusNode.dispose();
     super.dispose();
   }
@@ -73,7 +159,6 @@ class _DrivingScreenState extends State<DrivingScreen> {
       _gasPressed = false;
       _brakePressed = false;
     });
-    _syncInput();
     _scene.restartRun();
   }
 
@@ -111,75 +196,73 @@ class _DrivingScreenState extends State<DrivingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Focus(
-        focusNode: _focusNode,
-        autofocus: true,
-        onKeyEvent: _handleKeyEvent,
-        child: Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(child: GameWidget(game: _scene)),
-              SafeArea(
-                child: Stack(
-                  children: [
-                    ValueListenableBuilder<RunSnapshot>(
-                      valueListenable: _scene.snapshotNotifier,
-                      builder: (context, snapshot, _) {
-                        return Stack(
-                          children: [
-                            _TopHud(
-                              snapshot: snapshot,
-                              onPauseToggle: () {
-                                if (snapshot.status == RunStatus.running) {
-                                  _scene.pauseRun();
-                                } else if (snapshot.status ==
-                                    RunStatus.paused) {
-                                  _scene.resumeRun();
-                                }
-                              },
+    final strings = _DrivingStrings.of(context);
+    final appDirection = Directionality.of(context);
+
+    return Focus(
+      focusNode: _focusNode,
+      autofocus: true,
+      onKeyEvent: _handleKeyEvent,
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(child: GameWidget(game: _scene)),
+            SafeArea(
+              child: Stack(
+                children: [
+                  ValueListenableBuilder<RunSnapshot>(
+                    valueListenable: _scene.snapshotNotifier,
+                    builder: (context, snapshot, _) {
+                      return Stack(
+                        children: [
+                          _TopHud(
+                            snapshot: snapshot,
+                            strings: strings,
+                            appDirection: appDirection,
+                            onPauseToggle: () {
+                              if (snapshot.status == RunStatus.running) {
+                                _scene.pauseRun();
+                              } else if (snapshot.status == RunStatus.paused) {
+                                _scene.resumeRun();
+                              }
+                            },
+                            onRestart: _restart,
+                          ),
+                          if (snapshot.status == RunStatus.running)
+                            _SpeedometerDial(
+                              speedMetersPerSecond:
+                                  snapshot.speedMetersPerSecond,
+                            ),
+                          if (snapshot.status == RunStatus.paused)
+                            _PauseOverlay(
+                              strings: strings,
+                              onResume: _scene.resumeRun,
                               onRestart: _restart,
                             ),
-                            if (snapshot.status == RunStatus.running)
-                              _SpeedometerDial(
-                                speedMetersPerSecond:
-                                    snapshot.speedMetersPerSecond,
-                              ),
-                            if (snapshot.status == RunStatus.paused)
-                              _PauseOverlay(
-                                onResume: _scene.resumeRun,
-                                onRestart: _restart,
-                              ),
-                            if (snapshot.status == RunStatus.finished)
-                              _RunResultOverlay(
-                                snapshot: snapshot,
-                                onRestart: _restart,
-                              ),
-                          ],
-                        );
-                      },
+                        ],
+                      );
+                    },
+                  ),
+                  ValueListenableBuilder<RunSnapshot>(
+                    valueListenable: _scene.snapshotNotifier,
+                    builder: (context, snapshot, child) {
+                      if (snapshot.status != RunStatus.running) {
+                        return const SizedBox.shrink();
+                      }
+                      return child!;
+                    },
+                    child: _DrivingPedals(
+                      strings: strings,
+                      gasPressed: _gasPressed,
+                      brakePressed: _brakePressed,
+                      onGasChanged: _setGas,
+                      onBrakeChanged: _setBrake,
                     ),
-                    ValueListenableBuilder<RunSnapshot>(
-                      valueListenable: _scene.snapshotNotifier,
-                      builder: (context, snapshot, child) {
-                        if (snapshot.status != RunStatus.running) {
-                          return const SizedBox.shrink();
-                        }
-                        return child!;
-                      },
-                      child: _DrivingPedals(
-                        gasPressed: _gasPressed,
-                        brakePressed: _brakePressed,
-                        onGasChanged: _setGas,
-                        onBrakeChanged: _setBrake,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -189,11 +272,15 @@ class _DrivingScreenState extends State<DrivingScreen> {
 class _TopHud extends StatelessWidget {
   const _TopHud({
     required this.snapshot,
+    required this.strings,
+    required this.appDirection,
     required this.onPauseToggle,
     required this.onRestart,
   });
 
   final RunSnapshot snapshot;
+  final _DrivingStrings strings;
+  final TextDirection appDirection;
   final VoidCallback onPauseToggle;
   final VoidCallback onRestart;
 
@@ -291,7 +378,7 @@ class _TopHud extends StatelessWidget {
             ),
             const Spacer(),
             Directionality(
-              textDirection: TextDirection.rtl,
+              textDirection: appDirection,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -306,7 +393,7 @@ class _TopHud extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  '${snapshot.distanceMeters.floor()} متر',
+                  strings.distance(snapshot.distanceMeters.floor()),
                   style: const TextStyle(
                     color: _creamColor,
                     fontSize: 20,
@@ -320,7 +407,7 @@ class _TopHud extends StatelessWidget {
               children: [
                 _HudIconButton(
                   key: const Key('restart_button'),
-                  tooltip: 'از اول!',
+                  tooltip: strings.restartTooltip,
                   onPressed: onRestart,
                   icon: Icons.refresh,
                 ),
@@ -328,8 +415,8 @@ class _TopHud extends StatelessWidget {
                 _HudIconButton(
                   key: const Key('pause_button'),
                   tooltip: snapshot.status == RunStatus.paused
-                      ? 'ادامه'
-                      : 'توقف',
+                      ? strings.resume
+                      : strings.pause,
                   onPressed: snapshot.status == RunStatus.finished
                       ? null
                       : onPauseToggle,
@@ -479,7 +566,6 @@ class _DialPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height * 0.64);
     final radius = size.width * 0.43;
 
-    // Semi-transparent glass cockpit housing.
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius + 4),
       math.pi,
@@ -498,7 +584,6 @@ class _DialPainter extends CustomPainter {
         ..strokeWidth = 2.0,
     );
 
-    // Background gauge track.
     final trackRect = Rect.fromCircle(center: center, radius: radius - 7);
     canvas.drawArc(
       trackRect,
@@ -512,7 +597,6 @@ class _DialPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // Active speed progress arc.
     if (fraction > 0.01) {
       final activeColor = fraction > 0.75
           ? _fuelLowColor
@@ -530,7 +614,6 @@ class _DialPainter extends CustomPainter {
       );
     }
 
-    // Subtle tick marks around the dial.
     final tickPaint = Paint()
       ..color = _creamColor.withValues(alpha: 0.55)
       ..strokeWidth = 1.6
@@ -552,7 +635,6 @@ class _DialPainter extends CustomPainter {
       );
     }
 
-    // Needle and clean hub (positioned above the digital readout).
     final angle = math.pi + fraction * math.pi;
     final needleTip = Offset(
       center.dx + math.cos(angle) * (radius - 13),
@@ -577,12 +659,14 @@ class _DialPainter extends CustomPainter {
 
 class _DrivingPedals extends StatelessWidget {
   const _DrivingPedals({
+    required this.strings,
     required this.gasPressed,
     required this.brakePressed,
     required this.onGasChanged,
     required this.onBrakeChanged,
   });
 
+  final _DrivingStrings strings;
   final bool gasPressed;
   final bool brakePressed;
   final ValueChanged<bool> onGasChanged;
@@ -601,14 +685,14 @@ class _DrivingPedals extends StatelessWidget {
           children: [
             _PedalButton(
               key: const Key('brake_pedal'),
-              label: 'ترمز',
+              label: strings.brake,
               accentColor: _brakeAccentColor,
               pressed: brakePressed,
               onChanged: onBrakeChanged,
             ),
             _PedalButton(
               key: const Key('gas_pedal'),
-              label: 'گاز',
+              label: strings.gas,
               accentColor: _gasAccentColor,
               pressed: gasPressed,
               onChanged: onGasChanged,
@@ -636,7 +720,6 @@ class _PedalButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Tilt backward into the screen in 3D when pushed down, anchored at the base.
     return Listener(
       onPointerDown: (_) => onChanged(true),
       onPointerUp: (_) => onChanged(false),
@@ -723,8 +806,13 @@ class _PedalButton extends StatelessWidget {
 }
 
 class _PauseOverlay extends StatelessWidget {
-  const _PauseOverlay({required this.onResume, required this.onRestart});
+  const _PauseOverlay({
+    required this.strings,
+    required this.onResume,
+    required this.onRestart,
+  });
 
+  final _DrivingStrings strings;
   final VoidCallback onResume;
   final VoidCallback onRestart;
 
@@ -744,19 +832,19 @@ class _PauseOverlay extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'یه نفس بگیر!',
-                style: TextStyle(
+              Text(
+                strings.pauseTitle,
+                style: const TextStyle(
                   color: _inkColor,
                   fontSize: 23,
                   fontWeight: FontWeight.w900,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'سکه‌هات امنِ امنه، هر وقت آماده‌ای برگرد تو پیست.',
+              Text(
+                strings.pauseSubtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: _inkColor, fontSize: 14),
+                style: const TextStyle(color: _inkColor, fontSize: 14),
               ),
               const SizedBox(height: 18),
               Row(
@@ -769,7 +857,7 @@ class _PauseOverlay extends StatelessWidget {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: onResume,
-                      child: const Text('بریم ادامه!'),
+                      child: Text(strings.resumeAction),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -780,101 +868,10 @@ class _PauseOverlay extends StatelessWidget {
                         side: const BorderSide(color: _inkColor, width: 2),
                       ),
                       onPressed: onRestart,
-                      child: const Text('از اول!'),
+                      child: Text(strings.restartAction),
                     ),
                   ),
                 ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RunResultOverlay extends StatelessWidget {
-  const _RunResultOverlay({required this.snapshot, required this.onRestart});
-
-  final RunSnapshot snapshot;
-  final VoidCallback onRestart;
-
-  String _reasonTitle(RunEndReason? reason) {
-    return switch (reason) {
-      RunEndReason.rollover => 'اوه! ماشین چپ شد!',
-      RunEndReason.outOfFuel => 'باک خالی شد!',
-      null => 'دور تموم شد!',
-    };
-  }
-
-  String _reasonSubtitle(RunEndReason? reason) {
-    return switch (reason) {
-      RunEndReason.rollover => 'دفعه بعد تو هوا بیشتر حواست به تعادل باشه!',
-      RunEndReason.outOfFuel =>
-        'کم مونده بود به گالن بعدی برسی، دوباره امتحان کن!',
-      null => 'آماده‌ای رکوردت رو بزنی؟',
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: const Color(0xB8101B22),
-      child: Center(
-        child: Container(
-          width: 390,
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: _creamColor,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _inkColor, width: 3.5),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _reasonTitle(snapshot.endReason),
-                style: const TextStyle(
-                  color: _inkColor,
-                  fontSize: 23,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _reasonSubtitle(snapshot.endReason),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: _inkColor.withValues(alpha: 0.78),
-                  fontSize: 13.5,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'مسافت این دور: ${snapshot.distanceMeters.floor()} متر',
-                style: const TextStyle(
-                  color: _inkColor,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'سکهٔ شکارشده: ${snapshot.coinsEarned}   •   موجودی کل: ${snapshot.coinBalance}',
-                style: const TextStyle(color: _inkColor, fontSize: 14.5),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const Key('result_restart_button'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF2FA14B),
-                    foregroundColor: Colors.white,
-                  ),
-                  onPressed: onRestart,
-                  child: const Text('دوباره بریم!'),
-                ),
               ),
             ],
           ),

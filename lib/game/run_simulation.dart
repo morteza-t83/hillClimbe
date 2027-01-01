@@ -17,7 +17,7 @@ class RunSimulation {
   static const int _sectionsBehind = 1;
   static const int _sectionsAhead = 3;
   static const double _pickupSlotSpacing = 6.0;
-  static const int _fuelEveryNSlots = 20;
+  static const int _fuelEveryNSlots = 30;
   static const double _pickupCollectionRadius = 1.35;
 
   final RunConfig config;
@@ -94,6 +94,7 @@ class RunSimulation {
 
   void resume() {
     if (_status == RunStatus.paused) {
+      _input = const ControlInput();
       _status = RunStatus.running;
     }
   }
@@ -108,14 +109,7 @@ class RunSimulation {
       return;
     }
 
-    var clampedDt = math.min(dt, maxFrameDelta);
-    // Snap near-vsync frame deltas (e.g. 15.5–17.8 ms on 60 Hz displays) to an
-    // exact fixed step so the accumulator never alternates between 0 and 2 steps.
-    if ((clampedDt - fixedTimeStep).abs() < 0.0018) {
-      clampedDt = fixedTimeStep;
-    } else if ((clampedDt - fixedTimeStep * 2).abs() < 0.0025) {
-      clampedDt = fixedTimeStep * 2;
-    }
+    final clampedDt = math.min(dt, maxFrameDelta);
     _accumulator += clampedDt;
 
     while (_accumulator >= fixedTimeStep - 1e-6 &&
@@ -139,6 +133,7 @@ class RunSimulation {
     _pickupsBySlot.clear();
     _collectedPickupIds.clear();
 
+    _input = const ControlInput();
     _status = RunStatus.running;
     _endReason = null;
     _result = null;
@@ -305,7 +300,7 @@ class RunSimulation {
       final x = _startX + slot * _pickupSlotSpacing;
       final isFuel = slot % _fuelEveryNSlots == 0;
       final id = '${isFuel ? 'fuel' : 'coin'}_$slot';
-      final clearance = isFuel ? 1.25 : 1.1;
+      final clearance = isFuel ? 0.82 : 0.72;
       final y = config.terrain.surfaceYAt(x) - clearance;
       _pickupsBySlot[slot] = PickupItem(
         id: id,
