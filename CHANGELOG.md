@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0](https://github.com/morteza-t83/hillClimbe/compare/v1.0.0...v1.1.0) (2027-01-01)
+
+### Features
+
+* **game:** add driving scene, run simulation, pickups, and HUD ([#4](https://github.com/morteza-t83/hillClimbe/issues/4)) ([222ae62](https://github.com/morteza-t83/hillClimbe/commit/222ae620cef82c454b460a4d3ed266dd47ba7ae8))
+
 ## 1.0.0 (2026-12-31)
 
 ### Features
